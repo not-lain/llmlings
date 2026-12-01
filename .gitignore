@@ -8,10 +8,16 @@ build/
 dist/
 
 # llmlings: your work, progress, and unlocked solutions.
-# exercises/ is created from llmlings/pristine/ on first run, so the repo only holds unsolved stubs.
-exercises/
-.llmlings-state.json
-solutions/
+# exercises/ and solutions/ are created from llmlings/pristine/ on first run,
+# so the repo only holds unsolved exercises.
+/exercises/
+/solutions/
+.llmlings-state.txt
+.llmlings-verify/
+
+# local leftovers from the old flat layout
+old-layout-backup/
+.stage/
 
 # Editors and OS
 .vscode/

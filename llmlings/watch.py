@@ -1,4 +1,4 @@
-"""Interactive watch mode: rerun the current task on save, rustlings style."""
+"""Interactive watch mode: rerun the current exercise on save, rustlings style."""
 
 import shutil
 
@@ -21,94 +21,96 @@ def progress_bar(done, total, width=30):
 
 
 class Watch:
-    def __init__(self, steps):
-        self.steps = steps
-        self.state = core.State.load().upgrade(steps)
-        self.step = self.state.current_step(steps) or steps[0]
+    def __init__(self, exercises):
+        self.exercises = exercises
+        self.state = core.State.load()
+        self.ex = self.state.current_exercise(exercises) or exercises[0]
         self.passed = False
         self.output = ""
         self.show_hint = False
         self.message = ""
         self.mtime = None
 
-    # -- actions -------------------------------------------------------------
-    def set_step(self, step):
-        self.step = step
-        self.state.current = step.key
-        self.state.save()
+    def save(self):
+        self.state.current = self.ex.name
+        self.state.save(self.exercises)
+
+    # -- actions ---------------------------------------------------------------
+    def set_exercise(self, ex):
+        self.ex = ex
         self.show_hint = False
         self.rerun()
 
     def rerun(self):
         self.mtime = self._mtime()
         clear()
-        print(f"{DIM}Running {self.step.key} ...{RESET}", flush=True)
-        self.passed, self.output = core.run_step(self.step)
+        print(f"{DIM}Running {self.ex.rel_path} ...{RESET}", flush=True)
+        self.passed, self.output = core.run_file(self.ex.path)
         if self.passed:
-            self.state.done.add(self.step.key)
-            core.unlock_tasks(self.state, self.steps, [self.step.key])
-        self.state.current = self.step.key
-        self.state.save()
+            self.state.done.add(self.ex.name)
+            core.unlock_solution(self.ex)
+        self.save()
         self.render()
 
-    def next_step(self):
-        nxt = self.state.next_pending(self.steps, after=self.step.key)
+    def next_exercise(self):
+        nxt = self.state.next_pending(self.exercises, after=self.ex.name)
         if nxt is None:
             self.finished()
             return
         self.message = ""
-        self.set_step(nxt)
+        self.set_exercise(nxt)
 
     def check_all(self):
         clear()
-        print(f"{DIM}Running every exercise test ...{RESET}", flush=True)
-        self.state.done = core.check_all(self.steps)
-        core.unlock_tasks(self.state, self.steps, self.state.done)
-        self.state.save()
-        self.message = f"Check all: {len(self.state.done)}/{len(self.steps)} tasks pass."
+        print(f"{DIM}Running every exercise ...{RESET}", flush=True)
+        self.state.done = core.check_all(self.exercises)
+        for ex in self.exercises:
+            if ex.name in self.state.done:
+                core.unlock_solution(ex)
+        self.message = f"Check all: {len(self.state.done)}/{len(self.exercises)} exercises pass."
         self.rerun()
 
-    def reset_exercise(self, exercise, keys):
-        print(f"\n{YELLOW}Reset exercises/{exercise}.py to the original stub? "
+    def reset_exercise(self, ex, keys):
+        print(f"\n{YELLOW}Reset exercises/{ex.rel_path} to the original? "
               f"Your code in that file will be lost. (y/n){RESET}", flush=True)
         if keys.get(timeout=3600) != "y":
             self.message = "Reset cancelled."
             return False
-        core.reset_exercise(exercise)
-        self.state.done -= {s.key for s in self.steps if s.exercise == exercise}
-        self.state.save()
-        self.message = f"Reset {exercise}."
+        core.reset_exercise(ex)
+        self.state.done.discard(ex.name)
+        self.save()
+        self.message = f"Reset {ex.rel_path}."
         return True
 
     def finished(self):
         clear()
-        print(f"{GREEN}{BOLD}All {len(self.steps)} tasks done. You built an LLM from scratch!{RESET}\n")
-        print("Every solution is unlocked in solutions/. Press l to revisit a task or q to quit.")
+        print(f"{GREEN}{BOLD}All {len(self.exercises)} exercises done. You built an LLM from scratch!{RESET}\n")
+        print("Every solution is in solutions/. Press l to revisit an exercise or q to quit.")
 
     # -- screens ---------------------------------------------------------------
     def _mtime(self):
         try:
-            return self.step.exercise_file.stat().st_mtime
+            return self.ex.path.stat().st_mtime
         except FileNotFoundError:
             return None
 
     def render(self):
         clear()
         cols, rows = shutil.get_terminal_size()
-        s = self.step
-        print(progress_bar(len(self.state.done), len(self.steps)))
-        print(f"{BOLD}{s.exercise}  task {s.task}: {s.title}{RESET}")
-        print(f"{DIM}edit: exercises/{s.exercise}.py   read: {s.read}{RESET}\n")
+        ex = self.ex
+        print(progress_bar(len(self.state.done), len(self.exercises)))
+        print(f"{BOLD}{ex.title}{RESET}")
+        print(f"{DIM}edit: exercises/{ex.rel_path}{RESET}\n")
 
         footer = []
         if self.show_hint:
-            footer += ["", f"{CYAN}Hint:{RESET} {s.hint}"]
+            footer += ["", f"{CYAN}Hint:{RESET} {ex.hint}"]
         if self.message:
             footer += ["", self.message]
 
         if self.passed:
-            body = [f"{GREEN}{BOLD}Task done!{RESET} Press {BOLD}n{RESET} for the next task.", "",
-                    f"Compare with the solution: {BOLD}{core.solution_path(s.exercise)}{RESET} (task {s.task})"]
+            body = [f"{GREEN}{BOLD}Exercise done!{RESET} Press {BOLD}n{RESET} for the next one.", "",
+                    f"Compare with the solution: {BOLD}solutions/{ex.rel_path}{RESET}"]
         else:
             output = [line for line in self.output.rstrip().splitlines()
                       if not line.startswith("!!!!") and line.strip(".FEsx ")]
@@ -117,39 +119,39 @@ class Watch:
                 output = output[: room - 1] + [f"{DIM}... ({len(output) - room + 1} more lines){RESET}"]
             body = [f"{RED}Not passing yet.{RESET} Save the file to rerun.", ""] + output
         print("\n".join(body + footer))
-        print(f"\n{DIM}n next  h hint  l list  r rerun  c check all  x reset exercise  q quit{RESET}", flush=True)
+        print(f"\n{DIM}n next  h hint  l list  r rerun  c check all  x reset  q quit{RESET}", flush=True)
 
     def list_screen(self, keys):
-        """Returns when the user leaves the list. Selecting a task switches to it."""
-        index = next((i for i, st in enumerate(self.steps) if st.key == self.step.key), 0)
+        """Returns when the user leaves the list. Choosing an exercise switches to it."""
+        index = next((i for i, e in enumerate(self.exercises) if e.name == self.ex.name), 0)
         message = ""
         while True:
             clear()
             _, rows = shutil.get_terminal_size()
             height = max(rows - 4, 5)
-            top = min(max(index - height // 2, 0), max(len(self.steps) - height, 0))
-            print(f"{BOLD}Exercises{RESET}  {progress_bar(len(self.state.done), len(self.steps))}")
-            for i in range(top, min(top + height, len(self.steps))):
-                st = self.steps[i]
-                mark = f"{GREEN}done{RESET}" if st.key in self.state.done else f"{DIM}....{RESET}"
-                line = f" {mark}  {st.exercise:<22} task {st.task}  {st.title}"
-                if st.key == self.step.key:
+            top = min(max(index - height // 2, 0), max(len(self.exercises) - height, 0))
+            print(f"{BOLD}Exercises{RESET}  {progress_bar(len(self.state.done), len(self.exercises))}")
+            for i in range(top, min(top + height, len(self.exercises))):
+                e = self.exercises[i]
+                mark = f"{GREEN}done{RESET}" if e.name in self.state.done else f"{DIM}....{RESET}"
+                line = f" {mark}  {e.rel_path:<38} {e.title}"
+                if e.name == self.ex.name:
                     line += f"  {CYAN}<- current{RESET}"
                 print(f"{REVERSE}{line}{RESET}" if i == index else line)
-            print(f"\n{DIM}up/down or j/k move  c/enter continue here  x reset exercise  esc/q back{RESET}  {message}",
+            print(f"\n{DIM}up/down or j/k move  c/enter continue here  x reset  esc/q back{RESET}  {message}",
                   flush=True)
 
             key = keys.get(timeout=3600)
             if key in (UP, "k"):
                 index = max(index - 1, 0)
             elif key in (DOWN, "j"):
-                index = min(index + 1, len(self.steps) - 1)
+                index = min(index + 1, len(self.exercises) - 1)
             elif key in ("c", ENTER):
                 self.message = ""
-                self.set_step(self.steps[index])
+                self.set_exercise(self.exercises[index])
                 return
             elif key == "x":
-                self.reset_exercise(self.steps[index].exercise, keys)
+                self.reset_exercise(self.exercises[index], keys)
                 message = self.message
             elif key in (ESC, "q", "l"):
                 self.render()
@@ -171,9 +173,9 @@ class Watch:
                     return
                 elif key == "n":
                     if self.passed:
-                        self.next_step()
+                        self.next_exercise()
                     else:
-                        self.message = f"{YELLOW}Finish this task first, or press l to jump elsewhere.{RESET}"
+                        self.message = f"{YELLOW}Finish this exercise first, or press l to jump elsewhere.{RESET}"
                         self.render()
                 elif key == "h":
                     self.show_hint = not self.show_hint
@@ -185,7 +187,7 @@ class Watch:
                 elif key == "l":
                     self.list_screen(keys)
                 elif key == "x":
-                    if self.reset_exercise(self.step.exercise, keys):
+                    if self.reset_exercise(self.ex, keys):
                         self.rerun()
                     else:
                         self.render()

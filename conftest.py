@@ -1,4 +1,3 @@
-import importlib
 import sys
 from pathlib import Path
 
@@ -13,37 +12,10 @@ DATA_DIR = ROOT / "data"
 sys.path.insert(0, str(REFERENCE_PKG))
 sys.path.insert(0, str(ROOT))
 
-# exercises/ is not tracked by git: create any missing stubs on a fresh clone.
-from llmlings.core import ensure_exercises  # noqa: E402
+# exercises/ and solutions/ are not tracked by git: create anything missing on a fresh clone.
+from llmlings.core import ensure_workspace  # noqa: E402
 
-ensure_exercises()
-
-
-def pytest_addoption(parser):
-    parser.addoption(
-        "--solutions",
-        action="store_true",
-        help="Run the tests against the hidden solutions in llmlings/solutions.zip.",
-    )
-
-
-@pytest.fixture(scope="session")
-def load(request, tmp_path_factory):
-    """Return a function that imports exercises.<name>, or the hidden solution with --solutions."""
-    package = "exercises"
-    if request.config.getoption("--solutions"):
-        # Solutions live zipped in llmlings/solutions.zip so they stay out of sight.
-        from llmlings.core import extract_all_solutions
-
-        vault = tmp_path_factory.mktemp("vault")
-        extract_all_solutions(vault / "solutions_vault")
-        sys.path.insert(0, str(vault))
-        package = "solutions_vault"
-
-    def _load(name):
-        return importlib.import_module(f"{package}.{name}")
-
-    return _load
+ensure_workspace()
 
 
 @pytest.fixture(scope="session")

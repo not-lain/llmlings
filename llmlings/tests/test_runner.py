@@ -1,6 +1,5 @@
 """Tests for the llmlings runner. Run with: uv run pytest llmlings/tests"""
 
-import re
 import zipfile
 
 import pytest
@@ -9,123 +8,98 @@ from llmlings import core
 
 
 @pytest.fixture(scope="module")
-def steps():
-    return core.load_steps()
+def exercises():
+    return core.load_exercises()
 
 
-def test_info_toml_matches_test_files(steps):
-    from_info = {s.key for s in steps}
-    from_tests = set()
-    for test_file in (core.ROOT / "tests").glob("test_ex*.py"):
-        exercise = test_file.stem.removeprefix("test_")
-        for task in re.findall(r"^def test_(task\d+)_", test_file.read_text(encoding="utf-8"), re.M):
-            from_tests.add(f"{exercise}:{task}")
-    assert from_info == from_tests
-
-
-def test_every_task_has_title_and_hint(steps):
-    for s in steps:
-        assert s.title and len(s.hint) > 40, s.key
-        assert "—" not in s.hint, s.key
-
-
-def test_pristine_stubs_and_vault_cover_every_exercise(steps):
-    names = set(core.exercise_names(steps))
-    assert {p.stem for p in core.PRISTINE_DIR.glob("ex*.py")} == names
+def test_info_toml_matches_templates_and_vault(exercises):
+    from_info = [e.rel_path for e in exercises]
+    assert len(from_info) == len(set(from_info))
+    assert len({e.name for e in exercises}) == len(exercises), "names must be unique"
+    templates = {p.relative_to(core.TEMPLATES / "exercises").as_posix()
+                 for p in (core.TEMPLATES / "exercises").rglob("*.py")}
+    assert set(from_info) == templates
     with zipfile.ZipFile(core.SOLUTIONS_ZIP) as zf:
-        assert {n.removesuffix(".py") for n in zf.namelist()} == names
-    for p in core.PRISTINE_DIR.glob("ex*.py"):
-        assert "NotImplementedError" in p.read_text(encoding="utf-8")
+        assert set(zf.namelist()) == templates
 
 
-def test_solutions_are_not_lying_around():
-    folder = core.ROOT / "solutions"
-    visible = {p.stem for p in folder.glob("ex*.py")} if folder.exists() else set()
-    unlocked_exercises = {k.split(":")[0] for k in core.State.load().unlocked}
-    assert visible <= unlocked_exercises
+def test_every_exercise_has_a_title_and_hint(exercises):
+    for e in exercises:
+        assert e.title and e.title != e.name, e.name
+        assert len(e.hint) > 40, e.name
+        assert "—" not in e.hint, e.name
 
 
-def _top_level_names(src):
-    import ast
-
-    return {n for node in ast.parse(src).body for n in core._defined_names(node)}
-
-
-def test_partial_solution_reveals_only_unlocked_tasks(steps):
-    with zipfile.ZipFile(core.SOLUTIONS_ZIP) as zf:
-        for exercise in core.exercise_names(steps):
-            titles = {s.task: s.title for s in steps if s.exercise == exercise}
-            full = _top_level_names(zf.read(f"{exercise}.py").decode())
-            owner = core._task_of_definitions(exercise)
-
-            assert _top_level_names(core.partial_solution(exercise, set(titles), titles)) == full
-            nothing = _top_level_names(core.partial_solution(exercise, set(), titles))
-            assert all(owner.get(n, 0) == 0 for n in nothing), (exercise, nothing)
-            first = _top_level_names(core.partial_solution(exercise, {1}, titles))
-            assert {n for n in first if owner.get(n) not in (None, 0)} <= {n for n, t in owner.items() if t == 1}
+def test_every_topic_has_a_readme(exercises):
+    for d in {e.dir for e in exercises}:
+        assert (core.TEMPLATES / "exercises" / d / "README.md").exists(), d
+    assert (core.TEMPLATES / "solutions" / "README.md").exists()
 
 
-def test_unlock_tasks_writes_solution_file(tmp_path, monkeypatch, steps):
-    monkeypatch.setattr(core, "UNLOCKED_DIR", tmp_path)
-    state = core.State()
-    key = "ex05_attention:task1"
-    assert core.unlock_tasks(state, steps, [key]) == {key}
-    text = (tmp_path / "ex05_attention.py").read_text(encoding="utf-8")
-    assert "def simple_attention" in text and "class MultiHeadAttention" not in text
-    assert "Locked. Pass task 4" in text
-    assert core.unlock_tasks(state, steps, [key]) == set()
-
-
-def test_state_round_trip_and_next_pending(tmp_path, steps):
-    path = tmp_path / "state.json"
-    state = core.State(current=steps[1].key, done={steps[0].key, steps[2].key})
-    state.save(path)
+def test_state_round_trip_and_next_pending(tmp_path, exercises):
+    path = tmp_path / "state.txt"
+    state = core.State(current=exercises[1].name, done={exercises[0].name, exercises[2].name})
+    state.save(exercises, path)
+    assert path.read_text(encoding="utf-8").startswith("DON'T EDIT THIS FILE!")
     loaded = core.State.load(path)
     assert loaded == state
-    assert loaded.current_step(steps) == steps[1]
-    assert loaded.next_pending(steps, after=steps[1].key) == steps[3]
-    assert loaded.next_pending(steps, after=steps[-1].key) == steps[1]
-    assert core.State().current_step(steps) == steps[0]
+    assert loaded.current_exercise(exercises) == exercises[1]
+    assert loaded.next_pending(exercises, after=exercises[1].name) == exercises[3]
+    assert loaded.next_pending(exercises, after=exercises[-1].name) == exercises[1]
+    assert core.State().current_exercise(exercises) == exercises[0]
 
 
-def test_exercise_complete(steps):
-    ex1 = [s for s in steps if s.exercise == steps[0].exercise]
-    state = core.State(done={s.key for s in ex1[:-1]})
-    assert not state.exercise_complete(steps, steps[0].exercise)
-    state.done.add(ex1[-1].key)
-    assert state.exercise_complete(steps, steps[0].exercise)
-
-
-def test_find_exercise(steps):
-    assert core.find_exercise(steps, "ex05") == "ex05_attention"
-    assert core.find_exercise(steps, "5") == "ex05_attention"
+def test_find_exercise(exercises):
+    assert core.find_exercise(exercises, "attention3").rel_path == "05_attention/attention3.py"
+    assert core.find_exercise(exercises, "exercises/05_attention/attention3.py").name == "attention3"
     with pytest.raises(SystemExit):
-        core.find_exercise(steps, "ex99")
+        core.find_exercise(exercises, "nope")
 
 
-def test_run_step_passes_in_solutions_mode(monkeypatch, steps):
-    monkeypatch.setenv("LLMLINGS_TARGET", "solutions")
-    step = next(s for s in steps if s.exercise == "ex04_embeddings" and s.task == 1)
-    passed, output = core.run_step(step)
+@pytest.fixture
+def workspace(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "EXERCISES_DIR", tmp_path / "exercises")
+    monkeypatch.setattr(core, "SOLUTIONS_DIR", tmp_path / "solutions")
+    return tmp_path
+
+
+def test_ensure_workspace_creates_missing_files_only(workspace, exercises):
+    first = exercises[0]
+    first.path.parent.mkdir(parents=True)
+    first.path.write_text("my work", encoding="utf-8")
+
+    created = core.ensure_workspace(exercises)
+    assert f"exercises/{first.rel_path}" not in created
+    assert first.path.read_text(encoding="utf-8") == "my work"
+    assert all(e.path.exists() for e in exercises)
+    assert all(e.solution_path.read_text(encoding="utf-8") == core.PLACEHOLDER for e in exercises)
+    assert (workspace / "solutions" / "README.md").exists()
+    assert core.ensure_workspace(exercises) == []
+
+
+def test_unlock_and_reset(workspace, exercises):
+    core.ensure_workspace(exercises)
+    ex = core.find_exercise(exercises, "attention3")
+    core.unlock_solution(ex)
+    solved = ex.solution_path.read_text(encoding="utf-8")
+    assert "class CausalAttention" in solved and "raise NotImplementedError(" not in solved
+    others = [e for e in exercises if e != ex]
+    assert all(e.solution_path.read_text(encoding="utf-8") == core.PLACEHOLDER for e in others)
+
+    ex.path.write_text("broken", encoding="utf-8")
+    core.reset_exercise(ex)
+    assert ex.path.read_bytes() == ex.pristine.read_bytes()
+
+
+def test_run_file_on_a_solution_passes(workspace, exercises):
+    ex = core.find_exercise(exercises, "embeddings1")
+    core.ensure_workspace(exercises)
+    core.unlock_solution(ex)
+    passed, output = core.run_file(ex.solution_path)
     assert passed, output
+    passed, output = core.run_file(ex.path)
+    assert not passed and "NotImplementedError" in output
 
 
-def test_check_all_in_solutions_mode_passes_everything(monkeypatch, steps):
-    monkeypatch.setenv("LLMLINGS_TARGET", "solutions")
-    assert core.check_all(steps) == {s.key for s in steps}
-
-
-def test_legacy_unlocked_exercise_names_upgrade(steps):
-    state = core.State(unlocked={"ex01_tokenizer", "ex05_attention:task1"}).upgrade(steps)
-    ex01 = {s.key for s in steps if s.exercise == "ex01_tokenizer"}
-    assert state.unlocked == ex01 | {"ex05_attention:task1"}
-
-
-def test_ensure_exercises_creates_missing_stubs_only(tmp_path):
-    (tmp_path / "ex01_tokenizer.py").write_text("my work", encoding="utf-8")
-    created = core.ensure_exercises(tmp_path)
-    assert "ex01_tokenizer.py" not in created
-    assert (tmp_path / "ex01_tokenizer.py").read_text(encoding="utf-8") == "my work"
-    assert len(created) == len(list(core.PRISTINE_DIR.glob("ex*.py"))) - 1
-    assert (tmp_path / "__init__.py").exists()
-    assert core.ensure_exercises(tmp_path) == []
+def test_verify_whole_course(exercises):
+    assert core.verify(exercises) == []

@@ -1,9 +1,6 @@
 """Exercise list, progress state, test running, and the solution vault."""
 
 import ast
-import json
-import os
-import re
 import shutil
 import subprocess
 import sys
@@ -17,279 +14,210 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_DIR = ROOT / "llmlings"
 INFO_FILE = ROOT / "info.toml"
-STATE_FILE = ROOT / ".llmlings-state.json"
-PRISTINE_DIR = PACKAGE_DIR / "pristine"
+STATE_FILE = ROOT / ".llmlings-state.txt"
+TEMPLATES = PACKAGE_DIR / "pristine"       # pristine/exercises/... and pristine/solutions/README.md
 SOLUTIONS_ZIP = PACKAGE_DIR / "solutions.zip"
-UNLOCKED_DIR = ROOT / "solutions"
+EXERCISES_DIR = ROOT / "exercises"
+SOLUTIONS_DIR = ROOT / "solutions"
+
+PLACEHOLDER = (
+    "# DON'T EDIT THIS SOLUTION FILE!\n"
+    "# It will be filled in automatically after you finish the exercise.\n"
+)
 
 
 @dataclass(frozen=True)
-class Step:
-    exercise: str
-    task: int
-    title: str
+class Exercise:
+    name: str
+    dir: str
     hint: str
-    read: str
 
     @property
-    def key(self):
-        return f"{self.exercise}:task{self.task}"
+    def rel_path(self):
+        return f"{self.dir}/{self.name}.py"
 
     @property
-    def exercise_file(self):
-        return ROOT / "exercises" / f"{self.exercise}.py"
+    def path(self):
+        return EXERCISES_DIR / self.dir / f"{self.name}.py"
 
     @property
-    def test_file(self):
-        return ROOT / "tests" / f"test_{self.exercise}.py"
+    def pristine(self):
+        return TEMPLATES / "exercises" / self.dir / f"{self.name}.py"
+
+    @property
+    def solution_path(self):
+        return SOLUTIONS_DIR / self.dir / f"{self.name}.py"
+
+    @property
+    def title(self):
+        doc = ast.get_docstring(ast.parse(self.pristine.read_text(encoding="utf-8"))) or self.name
+        return doc.splitlines()[0]
 
 
-def load_steps(info_file=INFO_FILE):
+def load_exercises(info_file=INFO_FILE):
     with open(info_file, "rb") as f:
         info = tomllib.load(f)
-    return [
-        Step(ex["name"], t["id"], t["title"], t["hint"].strip(), ex["read"])
-        for ex in info["exercises"]
-        for t in ex["tasks"]
-    ]
+    return [Exercise(e["name"], e["dir"], e["hint"].strip()) for e in info["exercises"]]
 
 
-def exercise_names(steps):
-    return list(dict.fromkeys(s.exercise for s in steps))
-
-
-def find_exercise(steps, query):
-    """Resolve 'ex05', '5' or 'ex05_attention' to a full exercise name."""
-    names = exercise_names(steps)
-    if query.isdigit():
-        query = f"ex{int(query):02d}"
-    matches = [n for n in names if n == query or n.startswith(query + "_")]
-    if len(matches) != 1:
-        raise SystemExit(f"Unknown exercise {query!r}. Choose from: {', '.join(names)}")
-    return matches[0]
+def find_exercise(exercises, query):
+    for ex in exercises:
+        if query in (ex.name, ex.rel_path, f"exercises/{ex.rel_path}"):
+            return ex
+    raise SystemExit(f"Unknown exercise {query!r}. Run `uv run llmlings list` to see every name.")
 
 
 # ---------------------------------------------------------------------------
-# Progress
+# Workspace: exercises/ and solutions/ are created from the templates, never tracked
+# ---------------------------------------------------------------------------
+def ensure_workspace(exercises=None):
+    """Create missing exercise files and solution placeholders. Existing files are never touched.
+
+    Returns the relative paths of exercise files that were created.
+    """
+    exercises = exercises or load_exercises()
+    created = []
+    for src in sorted((TEMPLATES / "exercises").rglob("*")):
+        if src.is_file():
+            target = EXERCISES_DIR / src.relative_to(TEMPLATES / "exercises")
+            if not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, target)
+                created.append(target.relative_to(EXERCISES_DIR.parent).as_posix())
+    SOLUTIONS_DIR.mkdir(exist_ok=True)
+    readme = SOLUTIONS_DIR / "README.md"
+    if not readme.exists():
+        shutil.copyfile(TEMPLATES / "solutions" / "README.md", readme)
+    for ex in exercises:
+        if not ex.solution_path.exists():
+            ex.solution_path.parent.mkdir(parents=True, exist_ok=True)
+            ex.solution_path.write_text(PLACEHOLDER, encoding="utf-8")
+    return created
+
+
+def reset_exercise(ex):
+    ex.path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ex.pristine, ex.path)
+
+
+def unlock_solution(ex):
+    """Replace the placeholder in solutions/ with the real solution from the vault."""
+    with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
+        code = zf.read(ex.rel_path)
+    ex.solution_path.parent.mkdir(parents=True, exist_ok=True)
+    ex.solution_path.write_bytes(code)
+    return ex.solution_path
+
+
+def pack_solutions(src_dir):
+    """Pack a folder shaped like solutions/ (<dir>/<name>.py) into the vault."""
+    src_dir = Path(src_dir)
+    files = sorted(p for p in src_dir.rglob("*.py"))
+    if not files:
+        raise SystemExit(f"No .py files found in {src_dir}")
+    with zipfile.ZipFile(SOLUTIONS_ZIP, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for f in files:
+            zf.write(f, f.relative_to(src_dir).as_posix())
+    return files
+
+
+def extract_all_solutions(dest):
+    with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
+        zf.extractall(dest)
+    return Path(dest)
+
+
+# ---------------------------------------------------------------------------
+# Progress, stored like rustlings: header, current exercise, then done exercises
 # ---------------------------------------------------------------------------
 @dataclass
 class State:
     current: str | None = None
     done: set = field(default_factory=set)
-    unlocked: set = field(default_factory=set)
 
     @classmethod
     def load(cls, path=STATE_FILE):
         if not path.exists():
             return cls()
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return cls(data.get("current"), set(data.get("done", [])), set(data.get("unlocked", [])))
+        lines = path.read_text(encoding="utf-8").splitlines()[1:]   # skip the header
+        names = [l.strip() for l in lines if l.strip()]
+        return cls(names[0] if names else None, set(names[1:]))
 
-    def upgrade(self, steps):
-        """Older versions unlocked whole exercises; expand those names to their task keys."""
-        legacy = {u for u in self.unlocked if ":" not in u}
-        self.unlocked -= legacy
-        self.unlocked |= {s.key for s in steps if s.exercise in legacy}
-        return self
+    def save(self, exercises, path=STATE_FILE):
+        order = [e.name for e in exercises]
+        done = sorted(self.done, key=lambda n: order.index(n) if n in order else len(order))
+        path.write_text("DON'T EDIT THIS FILE!\n\n" + (self.current or "") + "\n\n" + "\n".join(done) + "\n",
+                        encoding="utf-8")
 
-    def save(self, path=STATE_FILE):
-        data = {"current": self.current, "done": sorted(self.done), "unlocked": sorted(self.unlocked)}
-        path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    def current_exercise(self, exercises):
+        for ex in exercises:
+            if ex.name == self.current:
+                return ex
+        return self.next_pending(exercises)
 
-    def current_step(self, steps):
-        for s in steps:
-            if s.key == self.current:
-                return s
-        return self.next_pending(steps)
-
-    def next_pending(self, steps, after=None):
-        """First step not done, searching from just after `after` and wrapping around."""
-        keys = [s.key for s in steps]
-        start = keys.index(after) + 1 if after in keys else 0
-        for s in steps[start:] + steps[:start]:
-            if s.key not in self.done:
-                return s
+    def next_pending(self, exercises, after=None):
+        """First exercise not done, searching from just after `after` and wrapping around."""
+        names = [e.name for e in exercises]
+        start = names.index(after) + 1 if after in names else 0
+        for ex in exercises[start:] + exercises[:start]:
+            if ex.name not in self.done:
+                return ex
         return None
-
-    def exercise_complete(self, steps, exercise):
-        return all(s.key in self.done for s in steps if s.exercise == exercise)
 
 
 # ---------------------------------------------------------------------------
 # Running tests
 # ---------------------------------------------------------------------------
-def solutions_mode():
-    return os.environ.get("LLMLINGS_TARGET") == "solutions"
-
-
-def _pytest_cmd(*args):
+def _pytest(*args, capture=True):
     cmd = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--no-header", *args]
-    if solutions_mode():
-        cmd.append("--solutions")
-    return cmd
+    return subprocess.run(cmd, cwd=ROOT, capture_output=capture, text=True, encoding="utf-8", errors="replace")
 
 
-def run_step(step):
-    """Run one task's tests. Returns (passed, output)."""
-    cmd = _pytest_cmd(str(step.test_file), "-k", f"task{step.task}_", "-x", "-q", "--tb=short")
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+def run_file(path):
+    """Run the tests inside one exercise file. Returns (passed, output)."""
+    proc = _pytest(str(path), "-x", "-q", "--tb=short")
     # Exit code 5 means no tests were collected, which counts as a failure.
     return proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def run_exercise(exercise):
-    cmd = _pytest_cmd(str(ROOT / "tests" / f"test_{exercise}.py"), "-q", "--tb=short")
-    return subprocess.run(cmd, cwd=ROOT).returncode == 0
-
-
-def check_all(steps):
-    """Run every exercise test once. Returns the set of step keys whose tests all pass."""
+def junit_results(paths):
+    """Run pytest on `paths`; return {module name: list of (passed, failure message)}."""
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "report.xml"
-        files = [str(s.test_file) for s in steps]
-        cmd = _pytest_cmd(*dict.fromkeys(files), "-q", f"--junitxml={report}")
-        subprocess.run(cmd, cwd=ROOT, capture_output=True)
+        _pytest(*map(str, paths), "-q", f"--junitxml={report}")
         tree = ET.parse(report)
-
-    failed, seen = set(), set()
+    results = {}
     for case in tree.iter("testcase"):
-        exercise = case.get("classname", "").rsplit(".", 1)[-1].removeprefix("test_")
-        task = case.get("name", "").removeprefix("test_").split("_", 1)[0]
-        key = f"{exercise}:{task}"
-        seen.add(key)
-        if any(child.tag in ("failure", "error", "skipped") for child in case):
-            failed.add(key)
-    return {s.key for s in steps if s.key in seen and s.key not in failed}
+        module = case.get("classname", "").rsplit(".", 1)[-1]
+        problems = [c for c in case if c.tag in ("failure", "error", "skipped")]
+        message = " ".join((c.get("message") or "") for c in problems)
+        results.setdefault(module, []).append((not problems, message))
+    return results
 
 
-# ---------------------------------------------------------------------------
-# Reset and solutions
-# ---------------------------------------------------------------------------
-def ensure_exercises(exercises_dir=None):
-    """Create exercises/ from the original stubs, without touching files that already exist.
-
-    exercises/ is not tracked by git, so a fresh clone starts from unsolved stubs and
-    your own work never ends up in the repository. Returns the names of created files.
-    """
-    exercises_dir = Path(exercises_dir or ROOT / "exercises")
-    exercises_dir.mkdir(exist_ok=True)
-    (exercises_dir / "__init__.py").touch()
-    created = []
-    for stub in sorted(PRISTINE_DIR.glob("ex*.py")):
-        target = exercises_dir / stub.name
-        if not target.exists():
-            shutil.copyfile(stub, target)
-            created.append(stub.name)
-    return created
+def check_all(exercises):
+    """Run every exercise once. Returns the names of exercises whose tests all pass."""
+    results = junit_results([EXERCISES_DIR])
+    return {e.name for e in exercises if e.name in results and all(ok for ok, _ in results[e.name])}
 
 
-def reset_exercise(exercise):
-    shutil.copyfile(PRISTINE_DIR / f"{exercise}.py", ROOT / "exercises" / f"{exercise}.py")
-
-
-def _task_of_definitions(exercise):
-    """Map each top-level name in the stub to the `# Task N` section it sits in (0 = before Task 1)."""
-    src = (PRISTINE_DIR / f"{exercise}.py").read_text(encoding="utf-8")
-    headers = [(i + 1, int(m.group(1))) for i, line in enumerate(src.splitlines())
-               if (m := re.match(r"# Task (\d+)", line))]
-    owner = {}
-    for node in ast.parse(src).body:
-        task = max((t for ln, t in headers if ln < node.lineno), default=0)
-        for name in _defined_names(node):
-            owner[name] = task
-    return owner
-
-
-def _defined_names(node):
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        return [node.name]
-    if isinstance(node, ast.Assign):
-        return [t.id for t in node.targets if isinstance(t, ast.Name)]
-    if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-        return [node.target.id]
-    return []
-
-
-def partial_solution(exercise, unlocked_tasks, titles):
-    """Source for solutions/<exercise>.py showing only the unlocked tasks' code."""
-    with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
-        src = zf.read(f"{exercise}.py").decode("utf-8")
-    tree = ast.parse(src)
-    lines = src.splitlines()
-    owner = _task_of_definitions(exercise)
-
-    def segment(node):
-        start = min([node.lineno] + [d.lineno for d in getattr(node, "decorator_list", [])])
-        return "\n".join(lines[start - 1:node.end_lineno])
-
-    # Helpers that only exist in the solution belong to the first task that uses them.
-    for node in tree.body:
-        for name in _defined_names(node):
-            if name not in owner:
-                users = [owner[n] for other in tree.body for n in _defined_names(other)
-                         if n in owner and any(isinstance(x, ast.Name) and x.id == name for x in ast.walk(other))]
-                owner[name] = min(users, default=0)
-
-    preamble, by_task = [], {}
-    for node in tree.body:
-        if isinstance(node, (ast.Import, ast.ImportFrom)) or (
-            isinstance(node, ast.Expr) and isinstance(getattr(node, "value", None), ast.Constant)
-        ):
-            preamble.append(segment(node))
-            continue
-        names = _defined_names(node)
-        task = owner.get(names[0], 0) if names else 0
-        by_task.setdefault(task, []).append(segment(node))
-
-    header = "\n".join(preamble).replace('"""\nimport', '"""\n\nimport', 1).replace('"""\nfrom', '"""\n\nfrom', 1)
-    out = [header] + by_task.get(0, [])
-    for task in sorted(titles):
-        bar = "# " + "-" * 75
-        out.append(f"{bar}\n# Task {task}: {titles[task]}\n{bar}")
-        if task in unlocked_tasks:
-            out.extend(by_task.get(task, []))
-        else:
-            out.append(f"# Locked. Pass task {task} to unlock its solution.")
-    return "\n\n\n".join(out) + "\n"
-
-
-def write_solution(steps, exercise, unlocked_keys):
-    """Rewrite solutions/<exercise>.py with every unlocked task of that exercise. Returns its path."""
-    titles = {s.task: s.title for s in steps if s.exercise == exercise}
-    tasks = {s.task for s in steps if s.exercise == exercise and s.key in unlocked_keys}
-    UNLOCKED_DIR.mkdir(exist_ok=True)
-    target = UNLOCKED_DIR / f"{exercise}.py"
-    target.write_text(partial_solution(exercise, tasks, titles), encoding="utf-8")
-    return target
-
-
-def extract_all_solutions(dest):
-    dest = Path(dest)
-    dest.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
-        zf.extractall(dest)
-    (dest / "__init__.py").touch()
-    return dest
-
-
-def pack_solutions(src_dir):
-    files = sorted(Path(src_dir).glob("ex*.py"))
-    if not files:
-        raise SystemExit(f"No ex*.py files found in {src_dir}")
-    with zipfile.ZipFile(SOLUTIONS_ZIP, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for f in files:
-            zf.write(f, f.name)
-    return files
-
-
-def unlock_tasks(state, steps, keys):
-    """Mark task keys as unlocked and rewrite the affected solution files. Returns the new key set."""
-    new = set(keys) - state.unlocked
-    state.unlocked |= new
-    for exercise in dict.fromkeys(k.split(":")[0] for k in sorted(new)):
-        write_solution(steps, exercise, state.unlocked)
-    return new
-
-
-def solution_path(exercise):
-    return (UNLOCKED_DIR / f"{exercise}.py").relative_to(ROOT)
+def verify(exercises):
+    """Maintainers: every hidden solution passes, every pristine stub fails only with NotImplementedError."""
+    problems = []
+    work = ROOT / ".llmlings-verify"
+    shutil.rmtree(work, ignore_errors=True)
+    try:
+        extract_all_solutions(work / "solutions")
+        shutil.copytree(TEMPLATES / "exercises", work / "exercises")
+        solved = junit_results([work / "solutions"])
+        stubs = junit_results([work / "exercises"])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    for ex in exercises:
+        if not solved.get(ex.name):
+            problems.append(f"{ex.rel_path}: solution has no tests")
+        elif not all(ok for ok, _ in solved[ex.name]):
+            problems.append(f"{ex.rel_path}: solution fails its tests")
+        if any(ok or "NotImplementedError" not in msg for ok, msg in stubs.get(ex.name, [])):
+            problems.append(f"{ex.rel_path}: stub passes a test or fails for another reason")
+    return problems
