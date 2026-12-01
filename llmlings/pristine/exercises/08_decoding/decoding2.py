@@ -1,6 +1,6 @@
 """Decoding 2: top-k filtering
 
-Read first: LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb (section 5.3).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb (section 5.3).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/08_decoding/decoding2.py`.

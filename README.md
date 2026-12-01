@@ -6,16 +6,13 @@ The exercises follow the book code in [LLMs-from-scratch](https://github.com/ras
 
 ## Setup
 
-Clone this repo next to the book repo (the tests compare your code with the book's):
-
 ```bash
-git clone https://github.com/rasbt/LLMs-from-scratch.git
 git clone https://github.com/not-lain/llmlings.git
 cd llmlings
 uv sync
 ```
 
-No GPU and no downloads are needed.
+`uv sync` also installs the book's reference code ([llms-from-scratch](https://pypi.org/project/llms-from-scratch/) on PyPI), which the tests compare your code against. No GPU is needed.
 
 ## Getting started
 

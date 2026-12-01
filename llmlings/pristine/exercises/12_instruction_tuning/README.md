@@ -23,7 +23,7 @@ targets: [ shifted by one ...    response ... 50256 | -100 -100 ]
 
 ## Further information
 
-- [Chapter 7 notebook, sections 7.2 to 7.4](../../../LLMs-from-scratch/ch07/01_main-chapter-code/ch07.ipynb)
-- [Chapter 7 exercise solutions (exercise 7.2)](../../../LLMs-from-scratch/ch07/01_main-chapter-code/exercise-solutions.ipynb)
-- [The finished finetuning script](../../../LLMs-from-scratch/ch07/01_main-chapter-code/gpt_instruction_finetuning.py)
-- [Bonus: preference tuning with DPO](../../../LLMs-from-scratch/ch07/04_preference-tuning-with-dpo/dpo-from-scratch.ipynb)
+- [Chapter 7 notebook, sections 7.2 to 7.4](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/ch07.ipynb)
+- [Chapter 7 exercise solutions (exercise 7.2)](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/exercise-solutions.ipynb)
+- [The finished finetuning script](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/gpt_instruction_finetuning.py)
+- [Bonus: preference tuning with DPO](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/04_preference-tuning-with-dpo/dpo-from-scratch.ipynb)

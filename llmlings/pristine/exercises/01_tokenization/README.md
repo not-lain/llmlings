@@ -21,6 +21,6 @@ Then you add special tokens: `<|unk|>` for words the vocabulary has never seen, 
 
 ## Further information
 
-- [Chapter 2 notebook, sections 2.2 to 2.4](../../../LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb)
-- [Chapter 2 exercise solutions](../../../LLMs-from-scratch/ch02/01_main-chapter-code/exercise-solutions.ipynb)
-- [Bonus: SimpleTokenizerV3](../../../LLMs-from-scratch/ch02/06_bonus_simple-tokenizer-v3/simple-tokenizer-v3.ipynb)
+- [Chapter 2 notebook, sections 2.2 to 2.4](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb)
+- [Chapter 2 exercise solutions](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/exercise-solutions.ipynb)
+- [Bonus: SimpleTokenizerV3](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/06_bonus_simple-tokenizer-v3/simple-tokenizer-v3.ipynb)

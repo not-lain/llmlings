@@ -1,6 +1,6 @@
 """Data loading 1: tiktoken's GPT-2 tokenizer
 
-Read first: LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb (sections 2.5 and 2.6).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb (sections 2.5 and 2.6).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/03_data_loading/dataloader1.py`.

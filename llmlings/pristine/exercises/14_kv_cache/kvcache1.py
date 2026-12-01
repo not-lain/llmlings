@@ -1,6 +1,6 @@
 """KV cache 1: multi-head attention that caches keys and values
 
-Read first: LLMs-from-scratch/ch04/03_kv-cache/README.md and compare ch04/03_kv-cache/gpt_ch04.py with ch04/03_kv-cache/gpt_with_kv_cache.py (search for the "NEW" markers).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/README.md and compare https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/gpt_ch04.py with https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/gpt_with_kv_cache.py (search for the "NEW" markers).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/14_kv_cache/kvcache1.py`.

@@ -1,6 +1,6 @@
 """LoRA 3: replace every Linear layer, recursively
 
-Read first: LLMs-from-scratch/appendix-E/01_main-chapter-code/appendix-E.ipynb (sections E.1 and E.4).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-E/01_main-chapter-code/appendix-E.ipynb (sections E.1 and E.4).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

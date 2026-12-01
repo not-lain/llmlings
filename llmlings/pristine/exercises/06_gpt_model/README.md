@@ -23,7 +23,7 @@ ids -> tok_emb + pos_emb -> dropout
 
 ## Further information
 
-- [Chapter 4 notebook, sections 4.1 to 4.7](../../../LLMs-from-scratch/ch04/01_main-chapter-code/ch04.ipynb)
-- [The finished GPT model code](../../../LLMs-from-scratch/ch04/01_main-chapter-code/gpt.py)
-- [Chapter 4 exercise solutions](../../../LLMs-from-scratch/ch04/01_main-chapter-code/exercise-solutions.ipynb)
-- [Bonus: FLOPs analysis](../../../LLMs-from-scratch/ch04/02_performance-analysis/flops-analysis.ipynb)
+- [Chapter 4 notebook, sections 4.1 to 4.7](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/ch04.ipynb)
+- [The finished GPT model code](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/gpt.py)
+- [Chapter 4 exercise solutions](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/exercise-solutions.ipynb)
+- [Bonus: FLOPs analysis](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/02_performance-analysis/flops-analysis.ipynb)

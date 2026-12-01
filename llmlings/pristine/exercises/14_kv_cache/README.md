@@ -22,7 +22,7 @@ scores (b, heads, 1, 6)
 
 ## Further information
 
-- [KV cache README](../../../LLMs-from-scratch/ch04/03_kv-cache/README.md)
-- [The chapter 4 model, without a cache](../../../LLMs-from-scratch/ch04/03_kv-cache/gpt_ch04.py)
-- [The same model with a KV cache (look for "NEW")](../../../LLMs-from-scratch/ch04/03_kv-cache/gpt_with_kv_cache.py)
-- [An optimized KV cache version](../../../LLMs-from-scratch/ch04/03_kv-cache/gpt_with_kv_cache_optimized.py)
+- [KV cache README](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/README.md)
+- [The chapter 4 model, without a cache](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/gpt_ch04.py)
+- [The same model with a KV cache (look for "NEW")](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/gpt_with_kv_cache.py)
+- [An optimized KV cache version](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/gpt_with_kv_cache_optimized.py)

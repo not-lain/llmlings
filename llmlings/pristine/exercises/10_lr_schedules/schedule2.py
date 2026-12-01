@@ -1,6 +1,6 @@
 """Learning rate schedules 2: one optimizer step with a given lr and optional clipping
 
-Read first: LLMs-from-scratch/appendix-D/01_main-chapter-code/appendix-D.ipynb (sections D.1 to D.4).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-D/01_main-chapter-code/appendix-D.ipynb (sections D.1 to D.4).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/10_lr_schedules/schedule2.py`.

@@ -1,6 +1,6 @@
 """Grouped-query attention 1: how much memory does the KV cache need?
 
-Read first: LLMs-from-scratch/ch04/04_gqa/README.md, then compare ch04/04_gqa/gpt_with_kv_mha.py with ch04/04_gqa/gpt_with_kv_gqa.py and read ch04/04_gqa/memory_estimator_gqa.py. The Llama 3 version is GroupedQueryAttention in pkg/llms_from_scratch/llama3.py.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/README.md, then compare https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/gpt_with_kv_mha.py with https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/gpt_with_kv_gqa.py and read https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/memory_estimator_gqa.py. The Llama 3 version is GroupedQueryAttention in https://github.com/rasbt/LLMs-from-scratch/blob/main/pkg/llms_from_scratch/llama3.py.
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/16_gqa/gqa1.py`.

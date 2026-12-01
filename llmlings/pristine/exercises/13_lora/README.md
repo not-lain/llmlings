@@ -20,6 +20,6 @@ x (.., in_dim) --> linear (frozen W) ----------------------> (+) --> out (.., ou
 
 ## Further information
 
-- [Appendix E notebook, sections E.1 and E.4](../../../LLMs-from-scratch/appendix-E/01_main-chapter-code/appendix-E.ipynb)
-- [Appendix E README](../../../LLMs-from-scratch/appendix-E/README.md)
+- [Appendix E notebook, sections E.1 and E.4](https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-E/01_main-chapter-code/appendix-E.ipynb)
+- [Appendix E README](https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-E/README.md)
 - [LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021)](https://arxiv.org/abs/2106.09685)

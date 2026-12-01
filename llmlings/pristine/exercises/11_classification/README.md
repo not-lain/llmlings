@@ -24,7 +24,7 @@ ids (batch, T) -> GPT body -> (batch, T, emb_dim)
 
 ## Further information
 
-- [Chapter 6 notebook, sections 6.2 to 6.6 and 6.8](../../../LLMs-from-scratch/ch06/01_main-chapter-code/ch06.ipynb)
-- [The finished finetuning script](../../../LLMs-from-scratch/ch06/01_main-chapter-code/gpt_class_finetune.py)
-- [Bonus: additional experiments](../../../LLMs-from-scratch/ch06/02_bonus_additional-experiments/README.md)
-- [Bonus: IMDb movie review classification](../../../LLMs-from-scratch/ch06/03_bonus_imdb-classification/README.md)
+- [Chapter 6 notebook, sections 6.2 to 6.6 and 6.8](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch06/01_main-chapter-code/ch06.ipynb)
+- [The finished finetuning script](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch06/01_main-chapter-code/gpt_class_finetune.py)
+- [Bonus: additional experiments](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch06/02_bonus_additional-experiments/README.md)
+- [Bonus: IMDb movie review classification](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch06/03_bonus_imdb-classification/README.md)

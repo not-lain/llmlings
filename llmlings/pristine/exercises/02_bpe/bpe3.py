@@ -1,6 +1,6 @@
 """Byte pair encoding 3: train BPE
 
-Read first: LLMs-from-scratch/ch02/05_bpe-from-scratch/bpe-from-scratch-simple.ipynb (the "Byte Pair Encoding" and "Training" parts). This exercise is a smaller, byte-level version: the base vocabulary is the 256 possible byte values, and each merge adds one new token id (256, 257, ...).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/05_bpe-from-scratch/bpe-from-scratch-simple.ipynb (the "Byte Pair Encoding" and "Training" parts). This exercise is a smaller, byte-level version: the base vocabulary is the 256 possible byte values, and each merge adds one new token id (256, 257, ...).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

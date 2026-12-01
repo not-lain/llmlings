@@ -1,6 +1,6 @@
 """Data loading 4: create_dataloader_v1
 
-Read first: LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb (sections 2.5 and 2.6).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb (sections 2.5 and 2.6).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

@@ -21,6 +21,6 @@ probs = softmax(logits / temperature), then sample with torch.multinomial
 
 ## Further information
 
-- [Chapter 5 notebook, section 5.3](../../../LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb)
-- [The finished generation script](../../../LLMs-from-scratch/ch05/01_main-chapter-code/gpt_generate.py)
-- [Chapter 5 exercise solutions](../../../LLMs-from-scratch/ch05/01_main-chapter-code/exercise-solutions.ipynb)
+- [Chapter 5 notebook, section 5.3](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb)
+- [The finished generation script](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/gpt_generate.py)
+- [Chapter 5 exercise solutions](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/exercise-solutions.ipynb)

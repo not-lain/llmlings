@@ -1,6 +1,6 @@
 """Instruction finetuning 4: (bonus, book exercise 7.2) mask the prompt in the targets
 
-Read first: LLMs-from-scratch/ch07/01_main-chapter-code/ch07.ipynb (sections 7.2 to 7.4) and exercise 7.2 in ch07/01_main-chapter-code/exercise-solutions.ipynb.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/ch07.ipynb (sections 7.2 to 7.4) and exercise 7.2 in https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/exercise-solutions.ipynb.
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

@@ -3,7 +3,7 @@
 Read first: nothing new. This quiz mixes topics 14 to 17 (KV cache, Llama
 parts, grouped-query attention, mixture of experts). If you get stuck, look
 back at gqa1.py, gqa3.py and moe3.py, and at TransformerBlock in
-LLMs-from-scratch/pkg/llms_from_scratch/llama3.py.
+https://github.com/rasbt/LLMs-from-scratch/blob/main/pkg/llms_from_scratch/llama3.py.
 
 The code under "Given" comes from earlier topics, already solved.
 
@@ -148,7 +148,7 @@ CFG = {"vocab_size": 50, "context_length": 16, "emb_dim": 16, "n_heads": 4,
        "n_kv_groups": 2, "hidden_dim": 32, "n_layers": 2, "rope_base": 10_000,
        "rope_freq": None, "dtype": torch.float32}
 
-# Llama 3 8B, from ch05/07_gpt_to_llama in the book repo
+# Llama 3 8B, from https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/07_gpt_to_llama in the book repo
 LLAMA3_8B = {"emb_dim": 4096, "n_heads": 32, "n_kv_groups": 8, "n_layers": 32}
 
 

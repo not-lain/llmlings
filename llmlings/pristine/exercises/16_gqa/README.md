@@ -21,8 +21,8 @@ keys stored: (b, 8, T, head_dim)    keys stored: (b, 2, T, head_dim)
 
 ## Further information
 
-- [GQA README](../../../LLMs-from-scratch/ch04/04_gqa/README.md)
-- [GPT with a KV cache and MHA](../../../LLMs-from-scratch/ch04/04_gqa/gpt_with_kv_mha.py)
-- [The same model with GQA](../../../LLMs-from-scratch/ch04/04_gqa/gpt_with_kv_gqa.py)
-- [KV cache memory estimator](../../../LLMs-from-scratch/ch04/04_gqa/memory_estimator_gqa.py)
+- [GQA README](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/README.md)
+- [GPT with a KV cache and MHA](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/gpt_with_kv_mha.py)
+- [The same model with GQA](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/gpt_with_kv_gqa.py)
+- [KV cache memory estimator](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/memory_estimator_gqa.py)
 - [GQA: Training Generalized Multi-Query Transformer Models (Ainslie et al., 2023)](https://arxiv.org/abs/2305.13245)

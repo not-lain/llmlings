@@ -1,6 +1,6 @@
 """Attention 4: multi-head attention with weight splits
 
-Read first: LLMs-from-scratch/ch03/01_main-chapter-code/ch03.ipynb (sections 3.3 to 3.6) and ch03/01_main-chapter-code/multihead-attention.ipynb.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/01_main-chapter-code/ch03.ipynb (sections 3.3 to 3.6) and https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/01_main-chapter-code/multihead-attention.ipynb.
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/05_attention/attention4.py`.

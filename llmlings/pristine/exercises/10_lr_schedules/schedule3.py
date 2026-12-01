@@ -1,6 +1,6 @@
 """Learning rate schedules 3: the full training loop
 
-Read first: LLMs-from-scratch/appendix-D/01_main-chapter-code/appendix-D.ipynb (sections D.1 to D.4).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-D/01_main-chapter-code/appendix-D.ipynb (sections D.1 to D.4).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

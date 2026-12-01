@@ -1,6 +1,6 @@
 """Tokenization 1: split text into tokens
 
-Read first: LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb (sections 2.2 to 2.4).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb (sections 2.2 to 2.4).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/01_tokenization/tokenizer1.py`.

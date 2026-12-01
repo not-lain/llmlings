@@ -23,8 +23,8 @@ rope(x) = x * cos[t] + cat(-x2, x1) * sin[t]      t = position of each token
 
 ## Further information
 
-- [Converting GPT to Llama README](../../../LLMs-from-scratch/ch05/07_gpt_to_llama/README.md)
-- [Converting GPT to Llama 2](../../../LLMs-from-scratch/ch05/07_gpt_to_llama/converting-gpt-to-llama2.ipynb)
-- [Converting Llama 2 to Llama 3](../../../LLMs-from-scratch/ch05/07_gpt_to_llama/converting-llama2-to-llama3.ipynb)
-- [The finished Llama 3 code](../../../LLMs-from-scratch/pkg/llms_from_scratch/llama3.py)
+- [Converting GPT to Llama README](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/07_gpt_to_llama/README.md)
+- [Converting GPT to Llama 2](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/07_gpt_to_llama/converting-gpt-to-llama2.ipynb)
+- [Converting Llama 2 to Llama 3](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/07_gpt_to_llama/converting-llama2-to-llama3.ipynb)
+- [The finished Llama 3 code](https://github.com/rasbt/LLMs-from-scratch/blob/main/pkg/llms_from_scratch/llama3.py)
 - [RoFormer: Enhanced Transformer with Rotary Position Embedding (Su et al., 2021)](https://arxiv.org/abs/2104.09864)

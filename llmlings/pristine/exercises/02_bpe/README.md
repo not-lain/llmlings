@@ -22,7 +22,7 @@ merge (256, a) -> 257:   257   b d 257   b a c
 
 ## Further information
 
-- [BPE from scratch, simple version](../../../LLMs-from-scratch/ch02/05_bpe-from-scratch/bpe-from-scratch-simple.ipynb)
-- [BPE from scratch, full version](../../../LLMs-from-scratch/ch02/05_bpe-from-scratch/bpe-from-scratch.ipynb)
-- [Comparing BPE implementations with tiktoken](../../../LLMs-from-scratch/ch02/02_bonus_bytepair-encoder/compare-bpe-tiktoken.ipynb)
-- [Chapter 2 notebook, section 2.5](../../../LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb)
+- [BPE from scratch, simple version](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/05_bpe-from-scratch/bpe-from-scratch-simple.ipynb)
+- [BPE from scratch, full version](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/05_bpe-from-scratch/bpe-from-scratch.ipynb)
+- [Comparing BPE implementations with tiktoken](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/02_bonus_bytepair-encoder/compare-bpe-tiktoken.ipynb)
+- [Chapter 2 notebook, section 2.5](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb)

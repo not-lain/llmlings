@@ -21,7 +21,7 @@ target:    [367, 2885, 1464, 1807]
 
 ## Further information
 
-- [Chapter 2 notebook, sections 2.5 and 2.6](../../../LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb)
-- [The data loader on its own](../../../LLMs-from-scratch/ch02/01_main-chapter-code/dataloader.ipynb)
-- [Bonus: data loader intuition](../../../LLMs-from-scratch/ch02/04_bonus_dataloader-intuition/dataloader-intuition.ipynb)
-- [Bonus: an efficient data loader](../../../LLMs-from-scratch/ch02/07_bonus_efficient-data-loader/efficient-dataloader.ipynb)
+- [Chapter 2 notebook, sections 2.5 and 2.6](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb)
+- [The data loader on its own](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/dataloader.ipynb)
+- [Bonus: data loader intuition](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/04_bonus_dataloader-intuition/dataloader-intuition.ipynb)
+- [Bonus: an efficient data loader](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/07_bonus_efficient-data-loader/efficient-dataloader.ipynb)

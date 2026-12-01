@@ -1,6 +1,6 @@
 """Quiz 2: wiring a transformer block and counting parameters
 
-Read first: LLMs-from-scratch/ch04/01_main-chapter-code/ch04.ipynb (sections 4.5 and 4.6). This quiz reviews topics 05 and 06.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/ch04.ipynb (sections 4.5 and 4.6). This quiz reviews topics 05 and 06.
 
 The attention, feed forward and layer norm pieces are given, imported from
 the book's reference code. Your job is the part that is easy to get subtly

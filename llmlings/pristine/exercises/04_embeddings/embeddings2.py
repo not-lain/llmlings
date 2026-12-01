@@ -1,6 +1,6 @@
 """Embeddings 2: GPT-style input embeddings
 
-Read first: LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb (sections 2.7 and 2.8) and ch02/03_bonus_embedding-vs-matmul/embeddings-and-linear-layers.ipynb.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb (sections 2.7 and 2.8) and https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/03_bonus_embedding-vs-matmul/embeddings-and-linear-layers.ipynb.
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/04_embeddings/embeddings2.py`.

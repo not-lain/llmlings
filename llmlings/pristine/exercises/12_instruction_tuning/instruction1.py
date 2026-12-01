@@ -1,6 +1,6 @@
 """Instruction finetuning 1: Alpaca-style prompt formatting
 
-Read first: LLMs-from-scratch/ch07/01_main-chapter-code/ch07.ipynb (sections 7.2 to 7.4) and exercise 7.2 in ch07/01_main-chapter-code/exercise-solutions.ipynb.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/ch07.ipynb (sections 7.2 to 7.4) and exercise 7.2 in https://github.com/rasbt/LLMs-from-scratch/blob/main/ch07/01_main-chapter-code/exercise-solutions.ipynb.
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/12_instruction_tuning/instruction1.py`.

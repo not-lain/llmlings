@@ -1,6 +1,6 @@
 """KV cache 3: greedy generation that reuses the cache
 
-Read first: LLMs-from-scratch/ch04/03_kv-cache/README.md and compare ch04/03_kv-cache/gpt_ch04.py with ch04/03_kv-cache/gpt_with_kv_cache.py (search for the "NEW" markers).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/README.md and compare https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/gpt_ch04.py with https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/03_kv-cache/gpt_with_kv_cache.py (search for the "NEW" markers).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

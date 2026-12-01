@@ -20,7 +20,7 @@ nn.Linear.weight is (out, in), so W_query.weight gets q.T
 
 ## Further information
 
-- [Chapter 5 notebook, section 5.5](../../../LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb)
-- [The GPT-2 download helper](../../../LLMs-from-scratch/ch05/01_main-chapter-code/gpt_download.py)
-- [Bonus: alternative ways to load the weights](../../../LLMs-from-scratch/ch05/02_alternative_weight_loading/README.md)
-- [Bonus: memory-efficient weight loading](../../../LLMs-from-scratch/ch05/08_memory_efficient_weight_loading/memory-efficient-state-dict.ipynb)
+- [Chapter 5 notebook, section 5.5](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb)
+- [The GPT-2 download helper](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/gpt_download.py)
+- [Bonus: alternative ways to load the weights](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/02_alternative_weight_loading/README.md)
+- [Bonus: memory-efficient weight loading](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/08_memory_efficient_weight_loading/memory-efficient-state-dict.ipynb)

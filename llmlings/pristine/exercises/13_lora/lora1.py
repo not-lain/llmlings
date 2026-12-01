@@ -1,6 +1,6 @@
 """LoRA 1: the low-rank update
 
-Read first: LLMs-from-scratch/appendix-E/01_main-chapter-code/appendix-E.ipynb (sections E.1 and E.4).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-E/01_main-chapter-code/appendix-E.ipynb (sections E.1 and E.4).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/13_lora/lora1.py`.

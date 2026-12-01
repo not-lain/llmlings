@@ -1,6 +1,6 @@
 """Quiz 1: from raw text to input embeddings
 
-Read first: LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb (sections 2.5 to 2.8). This quiz reviews topics 01 to 04.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb (sections 2.5 to 2.8). This quiz reviews topics 01 to 04.
 
 So far you built each piece of the input pipeline on its own. This quiz puts
 them together: turn the short story "The Verdict" into token ids, cut those

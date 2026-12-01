@@ -1,6 +1,6 @@
 """Tokenization 3: SimpleTokenizerV1
 
-Read first: LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb (sections 2.2 to 2.4).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb (sections 2.2 to 2.4).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

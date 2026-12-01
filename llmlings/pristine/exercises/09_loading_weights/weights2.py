@@ -1,6 +1,6 @@
 """Loading weights 2: split the fused attention projection
 
-Read first: LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb (section 5.5).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb (section 5.5).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/09_loading_weights/weights2.py`.

@@ -1,6 +1,6 @@
 """Pretraining 4: a simple training loop
 
-Read first: LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb (sections 5.1 and 5.2).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb (sections 5.1 and 5.2).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

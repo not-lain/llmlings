@@ -25,5 +25,5 @@ init | /                 '-.__ min
 
 ## Further information
 
-- [Appendix D notebook, sections D.1 to D.4](../../../LLMs-from-scratch/appendix-D/01_main-chapter-code/appendix-D.ipynb)
-- [Bonus: learning rate schedulers](../../../LLMs-from-scratch/ch05/04_learning_rate_schedulers/README.md)
+- [Appendix D notebook, sections D.1 to D.4](https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-D/01_main-chapter-code/appendix-D.ipynb)
+- [Bonus: learning rate schedulers](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/04_learning_rate_schedulers/README.md)

@@ -22,6 +22,6 @@ loss = cross_entropy(logits, targets)
 
 ## Further information
 
-- [Chapter 5 notebook, sections 5.1 and 5.2](../../../LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb)
-- [The finished training script](../../../LLMs-from-scratch/ch05/01_main-chapter-code/gpt_train.py)
-- [Bonus: pretraining on Project Gutenberg](../../../LLMs-from-scratch/ch05/03_bonus_pretraining_on_gutenberg/README.md)
+- [Chapter 5 notebook, sections 5.1 and 5.2](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb)
+- [The finished training script](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/gpt_train.py)
+- [Bonus: pretraining on Project Gutenberg](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/03_bonus_pretraining_on_gutenberg/README.md)

@@ -1,6 +1,6 @@
 """Classification finetuning 5: classify a single text
 
-Read first: LLMs-from-scratch/ch06/01_main-chapter-code/ch06.ipynb (sections 6.2 to 6.6 and 6.8).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch06/01_main-chapter-code/ch06.ipynb (sections 6.2 to 6.6 and 6.8).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/11_classification/classification5.py`.

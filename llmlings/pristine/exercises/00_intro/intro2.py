@@ -1,6 +1,6 @@
 """Intro 2: a PyTorch warm-up
 
-Read first: LLMs-from-scratch/appendix-A/01_main-chapter-code/code-part1.ipynb (sections A.2 to A.4).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-A/01_main-chapter-code/code-part1.ipynb (sections A.2 to A.4).
 
 This course builds everything with PyTorch tensors. These three small tasks
 cover the moves you will use all the time: changing a tensor's shape,

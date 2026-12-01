@@ -27,8 +27,8 @@ out = softmax(scores) @ V         (T, d_out)
 
 ## Further information
 
-- [Chapter 3 notebook, sections 3.3 to 3.6](../../../LLMs-from-scratch/ch03/01_main-chapter-code/ch03.ipynb)
-- [Multi-head attention on its own](../../../LLMs-from-scratch/ch03/01_main-chapter-code/multihead-attention.ipynb)
-- [Bonus: efficient multi-head attention implementations](../../../LLMs-from-scratch/ch03/02_bonus_efficient-multihead-attention/mha-implementations.ipynb)
-- [Bonus: understanding PyTorch buffers](../../../LLMs-from-scratch/ch03/03_understanding-buffers/understanding-buffers.ipynb)
+- [Chapter 3 notebook, sections 3.3 to 3.6](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/01_main-chapter-code/ch03.ipynb)
+- [Multi-head attention on its own](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/01_main-chapter-code/multihead-attention.ipynb)
+- [Bonus: efficient multi-head attention implementations](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/02_bonus_efficient-multihead-attention/mha-implementations.ipynb)
+- [Bonus: understanding PyTorch buffers](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch03/03_understanding-buffers/understanding-buffers.ipynb)
 - [Attention Is All You Need (Vaswani et al., 2017)](https://arxiv.org/abs/1706.03762)

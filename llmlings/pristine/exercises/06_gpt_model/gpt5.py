@@ -1,6 +1,6 @@
 """GPT model 5: greedy text generation
 
-Read first: LLMs-from-scratch/ch04/01_main-chapter-code/ch04.ipynb (sections 4.1 to 4.7).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/ch04.ipynb (sections 4.1 to 4.7).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/06_gpt_model/gpt5.py`.

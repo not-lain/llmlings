@@ -1,6 +1,6 @@
 """Decoding 3: generation with temperature, top-k, and an end-of-sequence id
 
-Read first: LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb (section 5.3).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb (section 5.3).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

@@ -1,6 +1,6 @@
 """Grouped-query attention 3: grouped-query attention with RoPE
 
-Read first: LLMs-from-scratch/ch04/04_gqa/README.md, then compare ch04/04_gqa/gpt_with_kv_mha.py with ch04/04_gqa/gpt_with_kv_gqa.py and read ch04/04_gqa/memory_estimator_gqa.py. The Llama 3 version is GroupedQueryAttention in pkg/llms_from_scratch/llama3.py.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/README.md, then compare https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/gpt_with_kv_mha.py with https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/gpt_with_kv_gqa.py and read https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/04_gqa/memory_estimator_gqa.py. The Llama 3 version is GroupedQueryAttention in https://github.com/rasbt/LLMs-from-scratch/blob/main/pkg/llms_from_scratch/llama3.py.
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

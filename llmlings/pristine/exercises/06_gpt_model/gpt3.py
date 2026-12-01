@@ -1,6 +1,6 @@
 """GPT model 3: the GPT model
 
-Read first: LLMs-from-scratch/ch04/01_main-chapter-code/ch04.ipynb (sections 4.1 to 4.7).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/ch04.ipynb (sections 4.1 to 4.7).
 
 The code under "Given" comes from the earlier exercises in this topic, already
 solved, so this file works on its own.

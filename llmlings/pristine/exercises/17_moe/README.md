@@ -20,8 +20,8 @@ out = 0.7 * expert3(x) + 0.3 * expert6(x)            the other 6 experts are ski
 
 ## Further information
 
-- [MoE README](../../../LLMs-from-scratch/ch04/07_moe/README.md)
-- [GPT with a regular feed forward layer](../../../LLMs-from-scratch/ch04/07_moe/gpt_with_kv_ffn.py)
-- [The same model with MoE (class MoEFeedForward)](../../../LLMs-from-scratch/ch04/07_moe/gpt_with_kv_moe.py)
-- [MoE memory estimator](../../../LLMs-from-scratch/ch04/07_moe/memory_estimator_moe.py)
+- [MoE README](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/README.md)
+- [GPT with a regular feed forward layer](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/gpt_with_kv_ffn.py)
+- [The same model with MoE (class MoEFeedForward)](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/gpt_with_kv_moe.py)
+- [MoE memory estimator](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/memory_estimator_moe.py)
 - [Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer (Shazeer et al., 2017)](https://arxiv.org/abs/1701.06538)

@@ -1,6 +1,6 @@
 """Pretraining 3: perplexity
 
-Read first: LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb (sections 5.1 and 5.2).
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb (sections 5.1 and 5.2).
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/07_pretraining/pretraining3.py`.

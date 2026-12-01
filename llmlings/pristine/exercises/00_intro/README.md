@@ -15,6 +15,6 @@ So the second exercise warms you up with three things you will use everywhere: r
 
 ## Further information
 
-- [Appendix A, part 1: Introduction to PyTorch](../../../LLMs-from-scratch/appendix-A/01_main-chapter-code/code-part1.ipynb)
-- [Appendix A README](../../../LLMs-from-scratch/appendix-A/README.md)
-- [Setup notes for the book repo](../../../LLMs-from-scratch/setup/README.md)
+- [Appendix A, part 1: Introduction to PyTorch](https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-A/01_main-chapter-code/code-part1.ipynb)
+- [Appendix A README](https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-A/README.md)
+- [Setup notes for the book repo](https://github.com/rasbt/LLMs-from-scratch/blob/main/setup/README.md)

@@ -15,9 +15,9 @@ Try a quiz once you have finished the topics it covers.
 
 ## Further information
 
-- [Chapter 2 notebook](../../../LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb)
-- [Chapter 4 notebook](../../../LLMs-from-scratch/ch04/01_main-chapter-code/ch04.ipynb)
-- [Chapter 5 notebook](../../../LLMs-from-scratch/ch05/01_main-chapter-code/ch05.ipynb)
-- [Chapter 6 notebook](../../../LLMs-from-scratch/ch06/01_main-chapter-code/ch06.ipynb)
-- [Appendix E notebook (LoRA)](../../../LLMs-from-scratch/appendix-E/01_main-chapter-code/appendix-E.ipynb)
-- [The finished Llama 3 code](../../../LLMs-from-scratch/pkg/llms_from_scratch/llama3.py)
+- [Chapter 2 notebook](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb)
+- [Chapter 4 notebook](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/01_main-chapter-code/ch04.ipynb)
+- [Chapter 5 notebook](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/01_main-chapter-code/ch05.ipynb)
+- [Chapter 6 notebook](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch06/01_main-chapter-code/ch06.ipynb)
+- [Appendix E notebook (LoRA)](https://github.com/rasbt/LLMs-from-scratch/blob/main/appendix-E/01_main-chapter-code/appendix-E.ipynb)
+- [The finished Llama 3 code](https://github.com/rasbt/LLMs-from-scratch/blob/main/pkg/llms_from_scratch/llama3.py)

@@ -1,6 +1,6 @@
 """Mixture of experts 2: top-k routing
 
-Read first: LLMs-from-scratch/ch04/07_moe/README.md, then compare ch04/07_moe/gpt_with_kv_ffn.py with ch04/07_moe/gpt_with_kv_moe.py (class MoEFeedForward) and read ch04/07_moe/memory_estimator_moe.py.
+Read first: https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/README.md, then compare https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/gpt_with_kv_ffn.py with https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/gpt_with_kv_moe.py (class MoEFeedForward) and read https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/memory_estimator_moe.py.
 
 Replace each `raise NotImplementedError` marked TODO, then save the file.
 Check it with `uv run llmlings`, or `uv run pytest exercises/17_moe/moe2.py`.

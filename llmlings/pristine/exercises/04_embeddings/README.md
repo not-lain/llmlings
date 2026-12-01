@@ -20,5 +20,5 @@ token ids (batch, seq_len)
 
 ## Further information
 
-- [Chapter 2 notebook, sections 2.7 and 2.8](../../../LLMs-from-scratch/ch02/01_main-chapter-code/ch02.ipynb)
-- [Bonus: embedding layers vs linear layers](../../../LLMs-from-scratch/ch02/03_bonus_embedding-vs-matmul/embeddings-and-linear-layers.ipynb)
+- [Chapter 2 notebook, sections 2.7 and 2.8](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/01_main-chapter-code/ch02.ipynb)
+- [Bonus: embedding layers vs linear layers](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch02/03_bonus_embedding-vs-matmul/embeddings-and-linear-layers.ipynb)
