@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# llmlings: personal progress and unlocked solutions (recreated from llmlings/solutions.zip)
+.llmlings-state.json
+solutions/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

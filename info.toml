@@ -1,0 +1,667 @@
+[[exercises]]
+name = "ex01_tokenizer"
+read = "ch02/01_main-chapter-code/ch02.ipynb, sections 2.2 to 2.4"
+
+[[exercises.tasks]]
+id = 1
+title = "split_text"
+hint = """
+re.split with a pattern that has a capture group keeps the separators in the output, so punctuation and "--" survive as their own pieces.
+Whitespace also comes back as pieces, plus empty strings between adjacent separators.
+Strip every piece and keep only the ones that are non-empty after stripping.
+On the-verdict.txt the test expects exactly 4690 tokens.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "build_vocab"
+hint = """
+Collect the unique tokens from split_text, sort them alphabetically, and number them from 0.
+Special tokens are appended after the sorted regular tokens, in the order given, and are not sorted themselves.
+The verdict text has 1130 regular tokens, so "<|endoftext|>" must get 1130 and "<|unk|>" 1131.
+"!" sorts first in ASCII, so it gets id 0.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "SimpleTokenizerV1"
+hint = """
+Store the vocab as str_to_int and build int_to_str by swapping keys and values.
+encode runs split_text and looks each token up directly, so an unknown word must raise KeyError (do not use .get).
+decode joins tokens with single spaces, then uses re.sub to remove the whitespace in front of punctuation.
+The apostrophe case is lossy on purpose: the test expects "It' s the last", so do not try to fix it.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "SimpleTokenizerV2"
+hint = """
+Same as V1, except that any token not in str_to_int is replaced by "<|unk|>" before the id lookup.
+"<|endoftext|>" is not split by the pattern, so it arrives as one token and maps to its own id.
+decode is identical to V1, so you can subclass SimpleTokenizerV1 and override only encode.
+"""
+
+[[exercises]]
+name = "ex02_bpe"
+read = "ch02/05_bpe-from-scratch/bpe-from-scratch-simple.ipynb, BPE and Training parts"
+
+[[exercises.tasks]]
+id = 1
+title = "get_pair_counts"
+hint = """
+Walk over adjacent pairs with zip(ids, ids[1:]) and count them in a plain dict.
+Insert each pair the first time you see it so the dict keys stay in order of first occurrence; the test checks list(counts) too.
+A list with fewer than two ids has no pairs and must return an empty dict.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "merge_pair"
+hint = """
+Use a while loop with an index instead of a for loop, because a match consumes two ids at once.
+Check that i + 1 is still in range before comparing the pair, or the last element will go out of bounds.
+Matches do not overlap and are found left to right, so [5, 5, 5] with pair (5, 5) gives [new_id, 5].
+Return a new list and handle the empty input.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "train_bpe"
+hint = """
+Start from the raw UTF-8 bytes as a list of ints, then repeat: count pairs, pick the most frequent, record it, and merge it.
+The i-th merge gets id 256 + i, and later merges can use ids created earlier, such as (256, 97).
+Ties go to the pair seen first, which max with key=counts.get gives you because dicts keep insertion order.
+Stop early when fewer than two ids are left: "aaaa" with 10 merges must produce only two merges.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "BPETokenizer"
+hint = """
+Train the merges in __init__, then build vocab: ids 0 to 255 map to single bytes, and each merged id maps to the concatenation of its two parts.
+Build vocab in the order the merges were learned so every part already exists when you need it.
+encode starts from UTF-8 bytes and applies each merge once, in learned order, using merge_pair.
+decode joins the bytes for each id and decodes with errors="replace"; the round trip must also work for unicode and the empty string.
+"""
+
+[[exercises]]
+name = "ex03_dataloader"
+read = "ch02/01_main-chapter-code/ch02.ipynb, sections 2.5 and 2.6"
+
+[[exercises.tasks]]
+id = 1
+title = "gpt2_encode"
+hint = """
+Get the GPT-2 encoding from tiktoken and call its encode method.
+By default tiktoken raises an error when the text contains a special token, so pass allowed_special containing "<|endoftext|>".
+That token must come out as the single id 50256, and the verdict text must encode to 5145 ids.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "sliding_windows"
+hint = """
+Loop over start positions range(0, len(token_ids) - max_length, stride), exactly as the book does.
+The input is the slice of max_length tokens starting at i, and the target is the same slice shifted right by one.
+Note the range end: a list of exactly max_length tokens gives zero windows, because the last target would need one extra token.
+Return a list of (input, target) tuples of plain lists.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "GPTDatasetV1"
+hint = """
+Encode the text with the given tokenizer, passing allowed_special for "<|endoftext|>", then reuse sliding_windows.
+Store each chunk as a torch.tensor in self.input_ids and self.target_ids; integer lists give LongTensors automatically.
+__len__ is the number of windows and __getitem__ returns the (input, target) pair at idx.
+The tests compare your tensors to the book's reference dataset element by element.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "create_dataloader_v1"
+hint = """
+Build a tiktoken GPT-2 tokenizer, wrap the text in GPTDatasetV1, and hand it to torch DataLoader.
+Pass batch_size, shuffle, drop_last and num_workers through unchanged; the drop_last test checks the number of batches both ways.
+With shuffle=False, batch_size=1, max_length=4 and stride=1 the first input must be [40, 367, 2885, 1464].
+"""
+
+[[exercises]]
+name = "ex04_embeddings"
+read = "ch02/01_main-chapter-code/ch02.ipynb, sections 2.7 and 2.8, plus ch02/03_bonus_embedding-vs-matmul"
+
+[[exercises.tasks]]
+id = 1
+title = "one_hot_embed"
+hint = """
+One-hot encode the ids into an (n, vocab_size) matrix, then matrix-multiply it with the (vocab_size, emb_dim) weight.
+Pass num_classes from weight.shape[0], otherwise one_hot infers the size from the largest id and the shapes may not match.
+one_hot returns integers, so convert to float before the matmul. Do not index the weight directly.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "InputEmbedding"
+hint = """
+Create two nn.Embedding layers named tok_emb and pos_emb; the tests load the reference weights by those names.
+In forward, read seq_len from in_idx.shape[1] and build positions 0 to seq_len - 1 with torch.arange on in_idx.device.
+The position embeddings have shape (seq_len, emb_dim) and broadcast over the batch when added to the token embeddings.
+"""
+
+[[exercises]]
+name = "ex05_attention"
+read = "ch03/01_main-chapter-code/ch03.ipynb, sections 3.3 to 3.6, plus multihead-attention.ipynb"
+
+[[exercises.tasks]]
+id = 1
+title = "simple_attention"
+hint = """
+The scores are the dot product of every row with every other row, which is the input times its own transpose, giving (num_tokens, num_tokens).
+Softmax each score row along the last dimension so every row of weights sums to 1.
+The context vectors are the weights times the inputs, giving (num_tokens, d).
+Do not scale by sqrt(d) here; the test compares against the unscaled values from section 3.3.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "SelfAttention_v2"
+hint = """
+Create W_query, W_key and W_value as nn.Linear layers with bias=qkv_bias, since the tests load the reference state dict by those names.
+Project x into queries, keys and values, then compute queries times keys transposed. The input is unbatched, so a plain .T works.
+Divide the scores by the square root of keys.shape[-1] before the softmax, then multiply the weights by the values.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "CausalAttention"
+hint = """
+Store the upper-triangular mask with register_buffer so it shows up in named_buffers and moves with the module; build it with torch.triu and diagonal=1.
+With a batch dimension, transpose only the last two dims of keys (dims 1 and 2), not .T.
+Slice the mask to [:num_tokens, :num_tokens] because inputs can be shorter than context_length, fill those positions with -inf, then scale and softmax.
+Apply dropout to the attention weights, not to the output; the test checks that eval mode is deterministic and train mode is not.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "MultiHeadAttention"
+hint = """
+Assert that d_out is divisible by num_heads, and set head_dim to d_out // num_heads.
+After projecting, view each of q, k, v as (b, num_tokens, num_heads, head_dim) and swap dims 1 and 2 so the heads sit next to the batch.
+The scores now need keys transposed on dims 2 and 3; mask, scale by sqrt(head_dim), softmax and apply dropout as before.
+Swap heads and tokens back, reshape to (b, num_tokens, d_out), and finish with out_proj. Use reshape (or contiguous then view) because the transpose leaves the tensor non-contiguous.
+"""
+
+[[exercises]]
+name = "ex06_gpt_model"
+read = "ch04/01_main-chapter-code/ch04.ipynb, sections 4.1 to 4.7"
+
+[[exercises.tasks]]
+id = 1
+title = "LayerNorm and GELU"
+hint = """
+LayerNorm takes the mean and variance over the last dimension with keepdim=True, so they broadcast back over x.
+Use the biased variance (unbiased=False), put eps inside the square root, and set eps to exactly 1e-5.
+scale and shift must be nn.Parameter so they appear in the state dict under those names.
+For GELU, write the tanh formula from the docstring directly; the result must match torch's gelu with approximate="tanh".
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "FeedForward and TransformerBlock"
+hint = """
+FeedForward is one nn.Sequential named layers with Linear, GELU, Linear, so the keys are layers.0 and layers.2. The hidden size is 4 times emb_dim.
+In the block, build MultiHeadAttention with d_in and d_out both emb_dim, and pull the other arguments from cfg.
+Each sub-layer is pre-norm: normalize, run attention or feed forward, apply drop_shortcut, then add the un-normalized input back.
+The shortcut test zeros every weight, so the block must return its input unchanged; that only works if the residual adds the original x.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "GPTModel"
+hint = """
+Create the modules with the exact names in the docstring; trf_blocks is an nn.Sequential built from a list of n_layers blocks.
+In forward, positions come from torch.arange over the actual seq_len on the input's device, not context_length, so shorter inputs work.
+The order is token plus position embeddings, drop_emb, the blocks, final_norm, then out_head without a bias.
+The output shape is (batch, seq_len, vocab_size).
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "count_parameters"
+hint = """
+A Linear layer has in times out weights, plus out biases if it has a bias.
+Per block: q, k and v are emb by emb with a bias only when qkv_bias is True, out_proj always has a bias, the two feed forward layers (emb to 4 emb and back) both have biases, and each of the two LayerNorms has 2 times emb parameters.
+Add both embedding tables, the final norm, and the output head (vocab by emb, no bias) unless weight_tying is True.
+Check against 163,009,536 for the 124M config.
+"""
+
+[[exercises.tasks]]
+id = 5
+title = "generate_text_simple"
+hint = """
+Loop max_new_tokens times. Each time, crop idx to the last context_size tokens before calling the model; the test records the length the model sees.
+Run the model under torch.no_grad, keep only the logits of the last position, and take the argmax over the vocab with keepdim=True so you get shape (batch, 1).
+Concatenate that column onto the full uncropped idx along dim 1, so the output keeps the whole prompt.
+"""
+
+[[exercises]]
+name = "ex07_pretraining"
+read = "ch05/01_main-chapter-code/ch05.ipynb, sections 5.1 and 5.2"
+
+[[exercises.tasks]]
+id = 1
+title = "calc_loss_batch"
+hint = """
+Move both batches to the device, then run the model to get (batch, num_tokens, vocab) logits.
+cross_entropy expects 2D logits and 1D targets, so merge the batch and token dims of the logits and flatten the targets to match.
+The targets are already shifted by one in the data loader, so do not shift them again.
+Return the loss tensor itself, not .item(), because the test checks for a grad_fn.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "calc_loss_loader"
+hint = """
+Return float nan for an empty loader before doing anything else, so you never divide by zero.
+If num_batches is None use len(data_loader), otherwise clip it to len(data_loader).
+Loop with enumerate, break once you reach num_batches, and add up loss.item() so the result is a Python float.
+Divide by the number of batches you actually used.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "perplexity"
+hint = """
+Perplexity is e raised to the mean cross-entropy loss.
+The input can be a Python float or a scalar tensor, so convert it to a float first and use math.exp.
+The result must be a Python float, not a tensor.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "evaluate_model and train_model_simple"
+hint = """
+evaluate_model switches to eval mode, computes both losses with calc_loss_loader under torch.no_grad, then switches back to train mode before returning.
+In the training loop, start tokens_seen at 0 and global_step at -1, so the first step is step 0 and triggers an evaluation.
+Per batch, in this order: zero_grad, loss, backward, step, add input_batch.numel() to tokens_seen, increment global_step, and evaluate when global_step % eval_freq == 0.
+Keep this exact order and avoid any extra random calls, because the test compares your losses with the book's loop.
+"""
+
+[[exercises]]
+name = "ex08_decoding"
+read = "ch05/01_main-chapter-code/ch05.ipynb, section 5.3"
+
+[[exercises.tasks]]
+id = 1
+title = "softmax_with_temperature"
+hint = """
+Divide the logits by the temperature, then take the softmax over the last dimension.
+A temperature below 1 makes the largest logit dominate, and above 1 spreads probability toward the others.
+Dividing by a positive number never changes the argmax, which the test checks.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "top_k_filter"
+hint = """
+Use torch.topk to get the k largest values per row; the smallest of those is the cutoff for that row.
+Keep the cutoff as a (batch, 1) column so it broadcasts across the vocab, otherwise rows get compared with the wrong threshold.
+Replace everything strictly below the cutoff with -inf and keep values equal to it.
+Build a new tensor with torch.where instead of assigning in place, because the test checks the input is unchanged.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "generate"
+hint = """
+Each step: crop to the last context_size tokens, run the model under no_grad, and keep only the last position's logits.
+Apply top-k first, then either sample with torch.multinomial from the temperature softmax (temperature above 0) or take the argmax with keepdim=True.
+Keep this order and draw exactly one multinomial sample per step, so seeded runs match the book's generate.
+If eos_id is set and the new token equals it, break before appending; the eos token must not appear in the output.
+"""
+
+[[exercises]]
+name = "ex09_load_weights"
+read = "ch05/01_main-chapter-code/ch05.ipynb, section 5.5"
+
+[[exercises.tasks]]
+id = 1
+title = "assign"
+hint = """
+Compare the shapes as tuples and raise ValueError when they differ; a numpy shape and a torch.Size need converting to compare reliably.
+Turn the array into a float32 tensor, copy it so it does not share memory with the numpy array, and wrap it in nn.Parameter.
+nn.Parameter sets requires_grad to True by default, which the test checks.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "split_qkv"
+hint = """
+The fused c_attn array holds q, k and v side by side along its last axis, for both the 2D weight and the 1D bias.
+Split it into three equal parts along axis -1 with np.split so the same code handles both cases.
+Return the three pieces as a tuple in the order q, k, v.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "load_weights_into_gpt"
+hint = """
+Load wte and wpe into the embeddings, then loop over the blocks and params["blocks"] together.
+OpenAI stores Linear weights as (in, out) and nn.Linear wants (out, in), so transpose every 2D weight (after split_qkv for the attention part), but not the biases or LayerNorm vectors.
+Map c_attn to W_query, W_key and W_value, attn c_proj to out_proj, c_fc to ff.layers[0], mlp c_proj to ff.layers[2], ln_1 and ln_2 to norm1 and norm2 (g is scale, b is shift).
+Finish with the final norm from g and b, and set out_head.weight from wte as well because GPT-2 ties them. Use assign everywhere, so a wrong config raises ValueError.
+"""
+
+[[exercises]]
+name = "ex10_lr_schedule"
+read = "appendix-D/01_main-chapter-code/appendix-D.ipynb, sections D.1 to D.4"
+
+[[exercises.tasks]]
+id = 1
+title = "lr_at"
+hint = """
+Branch on whether step is below warmup_steps.
+During warmup, add step times the per-step increment (peak_lr minus initial_lr, divided by warmup_steps) to initial_lr. Step 0 gives exactly initial_lr, and the last warmup step is still just under peak_lr.
+After warmup, compute progress from 0 to 1 over the remaining steps and apply the cosine formula with math.cos, so step warmup_steps gives peak_lr and step total_steps gives min_lr.
+Return a plain Python float.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "train_step"
+hint = """
+Follow the order in the docstring: zero_grad, set the lr on every param group, compute the loss, backward, optionally clip, then step.
+Get the device from the model's first parameter and pass it to the imported calc_loss_batch.
+Clip with torch.nn.utils.clip_grad_norm_ only when clip_grad is True, using max_norm, and do it after backward but before step.
+Do not zero the gradients after stepping, since the tests read them, and return loss.item().
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "train_with_schedule"
+hint = """
+Read peak_lr from the optimizer once before the loop, because train_step overwrites the lr in the param groups.
+total_steps is the number of batches per epoch times n_epochs, and global_step counts every batch from 0 across epochs.
+Per batch, compute lr with lr_at, call train_step with clipping turned on once global_step has reached warmup_steps, and record the loss and the lr.
+Call model.train() at the start of each epoch. The test compares both the lrs and the final weights with the book's train_model.
+"""
+
+[[exercises]]
+name = "ex11_classification"
+read = "ch06/01_main-chapter-code/ch06.ipynb, sections 6.2 to 6.6 and 6.8"
+
+[[exercises.tasks]]
+id = 1
+title = "create_balanced_dataset and random_split"
+hint = """
+Count the spam rows, sample that many ham rows with random_state=123, and concatenate ham first, then spam. Keep the original index; the test compares frames exactly.
+For random_split, shuffle all rows with sample(frac=1, random_state=123) and reset the index with drop=True.
+Compute the train end as int(len times train_frac) and the validation end as that plus int(len times validation_frac), then slice. The test is the rest.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "SpamDataset"
+hint = """
+Encode every text first. If max_length is None, set it to the longest encoded length; otherwise truncate each list to max_length.
+Pad each list on the right with pad_token_id until it reaches self.max_length, and store the result in self.encoded_texts.
+__getitem__ returns two LongTensors: the padded ids and the label read with iloc, since the DataFrame index may not start at 0.
+__len__ is the number of rows.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "convert_to_classifier"
+hint = """
+First set requires_grad to False on every parameter of the model.
+Then replace out_head with a new nn.Linear from out_head.in_features to num_classes, with a bias. A fresh layer is trainable by default, which is why it must come after freezing.
+Finally set requires_grad back to True for every parameter of the last transformer block and of final_norm. Nothing else may stay trainable, including the embeddings.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "calc_loss_batch and calc_accuracy_loader"
+hint = """
+For the loss, run the model and keep only the last position, giving (batch, num_classes), then use cross_entropy with the (batch,) labels. There is no flattening or shift here.
+For accuracy, switch to eval mode, clip num_batches to len(data_loader), and use the argmax of the last-token logits under no_grad as the prediction.
+Count correct predictions and the total number of examples, not batches, because the last batch can be smaller. Return a Python float.
+"""
+
+[[exercises.tasks]]
+id = 5
+title = "classify_text"
+hint = """
+Put the model in eval mode and encode the text.
+Truncate to the smaller of max_length and the model's context length (the number of rows in pos_emb.weight), then pad with pad_token_id up to max_length.
+Make a tensor on the device, add a batch dimension with unsqueeze(0), and take the argmax of the last-token logits under no_grad.
+Label 1 maps to "spam" and label 0 to "not spam".
+"""
+
+[[exercises]]
+name = "ex12_instruction"
+read = "ch07/01_main-chapter-code/ch07.ipynb, sections 7.2 to 7.4, plus exercise 7.2"
+
+[[exercises.tasks]]
+id = 1
+title = "format_input"
+hint = """
+The preamble is two sentences on one line, followed by a blank line, "### Instruction:", a newline and the instruction text.
+Add the input section (blank line, "### Input:", newline, input text) only when entry["input"] is non-empty; an empty string must leave no trace.
+Do not add the response header here. The text must match the book character for character, so watch the single spaces and the exact newlines.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "InstructionDataset"
+hint = """
+For each entry, build the full text as format_input plus a blank line, "### Response:", a newline and the output, then encode it.
+Do the tokenizing once in __init__ and store the lists in self.encoded_texts.
+__getitem__ returns the plain list for that index (no tensor, no padding) and __len__ is the number of entries.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "custom_collate_fn"
+hint = """
+The padded length is the longest item plus one, because every item gets one extra end-of-text token; build new lists so the input lists stay unchanged, which the test checks.
+Inputs drop the last element of the padded list and targets drop the first, so targets are inputs shifted by one.
+In each target row, find the pad positions with torch.nonzero, keep the first one and set the rest to ignore_index (-100 by default).
+Truncate both tensors to allowed_max_length only after masking, then stack and move to the device.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "collate_with_prompt_mask"
+hint = """
+Run custom_collate_fn on the token lists alone, so inputs and the non-prompt targets come out identical to Task 3.
+Then mask the start of each target row. Target j predicts token j + 1, so a prompt of length p covers the first p - 1 target positions, not p.
+Clamp at zero for a prompt length of 1, and let the slice stop at the row end when allowed_max_length has truncated it.
+"""
+
+[[exercises]]
+name = "ex13_lora"
+read = "appendix-E/01_main-chapter-code/appendix-E.ipynb, sections E.1 and E.4"
+
+[[exercises.tasks]]
+id = 1
+title = "LoRALayer"
+hint = """
+A is an (in_dim, rank) parameter initialized with kaiming_uniform_ and a set to sqrt(5); B is a (rank, out_dim) parameter of zeros.
+Create A before B so the random numbers line up with the reference under the same seed.
+The forward pass multiplies x by A and then by B, and scales the result by alpha divided by rank. The rank scaling is part of what the test checks.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "LinearWithLoRA"
+hint = """
+Store the original Linear as self.linear without copying it; the test checks identity with "is".
+Build self.lora from the Linear's in_features and out_features.
+forward returns the sum of the Linear output and the LoRA output. Because B starts at zero, a fresh wrapper gives exactly the original output.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "replace_linear_with_lora"
+hint = """
+Loop over named_children, which only yields direct children.
+If a child is an nn.Linear, swap it with setattr for a LinearWithLoRA wrapping it; otherwise recurse into the child.
+Do not recurse into the wrapper you just created, or you would wrap its inner Linear again.
+Visit children in named_children order so the A matrices are initialized in the same order as the book.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "count_trainable_params and add_lora"
+hint = """
+count_trainable_params sums numel over parameters that have requires_grad set.
+add_lora must freeze every existing parameter first and only then call replace_linear_with_lora. The new A and B are trainable by default, so they stay the only trainable parameters.
+Freezing after replacing would freeze the adapters too. Return the same model object.
+"""
+
+[[exercises]]
+name = "ex14_kv_cache"
+read = "ch04/03_kv-cache/README.md, comparing gpt_ch04.py with gpt_with_kv_cache.py"
+
+[[exercises.tasks]]
+id = 1
+title = "MultiHeadAttention with KV cache"
+hint = """
+Register the mask with persistent=False so it stays out of the state dict, and start with an empty cache (None) and ptr_current_pos at 0.
+With use_cache, concatenate the new keys and values onto the cache along the token dimension, and attend over the whole cache.
+The queries now sit at positions ptr to ptr + num_tokens - 1, so slice the mask rows starting at ptr (not 0) and the columns up to the number of cached keys.
+Advance ptr_current_pos by num_tokens only when caching. reset_cache sets both caches to None and the pointer to 0.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "GPTModel with current_pos"
+hint = """
+Use nn.ModuleList for trf_blocks and call each block with use_cache in a loop, because nn.Sequential cannot pass the extra argument.
+With use_cache, position ids start at current_pos instead of 0; build them with torch.arange from current_pos to current_pos + seq_len, then advance current_pos.
+Without the cache, positions always start at 0 and current_pos is left alone.
+reset_kv_cache calls reset_cache on every block's attention and sets current_pos back to 0.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "generate_text_simple_cached"
+hint = """
+Use eval mode and no_grad; with the cache, reset it first so a second call starts clean, then run the cropped prompt once with use_cache=True.
+Then loop: take the argmax of the last position's logits with keepdim=True, append it, and feed only that (batch, 1) token back into the model.
+Without the cache, recompute on the last context_size tokens each step, like generate_text_simple.
+The cache cannot slide, so prompt plus new tokens must fit in the context length.
+"""
+
+[[exercises]]
+name = "ex15_llama_parts"
+read = "ch05/07_gpt_to_llama, converting-gpt-to-llama2.ipynb sections 1.1 to 1.4 and the RoPE part of converting-llama2-to-llama3.ipynb"
+
+[[exercises.tasks]]
+id = 1
+title = "RMSNorm"
+hint = """
+Unlike LayerNorm there is no mean subtraction and no shift: divide x by the root of the mean of its squares over the last dim (plus eps), then multiply by weight.
+Name the parameter weight and initialize it to ones so torch.nn.RMSNorm's state dict loads into it.
+Do the math in float32 and cast the result back to the input dtype; the test feeds bfloat16 and expects bfloat16 out. torch.rsqrt is handy here.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "SiLU"
+hint = """
+SiLU multiplies the input elementwise by its sigmoid.
+Write it with torch.sigmoid instead of calling the built-in silu, since that is what the test compares against.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "SwiGLU FeedForward"
+hint = """
+Create three bias-free Linear layers: fc1 and fc2 go from emb_dim to hidden_dim, fc3 goes back from hidden_dim to emb_dim.
+Read the dtype with cfg.get so the key is optional, and pass it to each Linear.
+In forward, apply SiLU to the fc1 output only, multiply it elementwise by the fc2 output (the gate), and project with fc3. Swapping fc1 and fc2 gives a different result.
+"""
+
+[[exercises.tasks]]
+id = 4
+title = "compute_rope_params and apply_rope"
+hint = """
+Inverse frequencies use the even indices 0, 2, 4 and so on divided by head_dim as the exponent of theta_base, giving head_dim // 2 values.
+Take the outer product of float positions and inv_freq, then concatenate the angles with themselves along dim 1 so the tables have head_dim columns in the split-halves layout.
+In apply_rope, split the last dim into first and second halves, build the rotated tensor as the negated second half followed by the first half, and combine it with cos and sin.
+Slice the tables to seq_len rows and add two leading singleton dims so they broadcast over batch and heads. Position 0 must leave x unchanged.
+"""
+
+[[exercises.tasks]]
+id = 5
+title = "scale_inv_freq_llama31"
+hint = """
+Compute the wavelength of each frequency as 2 pi divided by inv_freq, and the two thresholds as original_context_length divided by high_freq_factor and by low_freq_factor.
+Long wavelengths (above the low-frequency threshold) are divided by factor, short ones stay as they are, and the band in between blends the two with the smoothing factor s from the docstring.
+Use torch.where for the cases. Then call this from compute_rope_params when freq_config is given, before building the angles.
+"""
+
+[[exercises]]
+name = "ex16_gqa"
+read = "ch04/04_gqa/README.md, gpt_with_kv_mha.py vs gpt_with_kv_gqa.py, and memory_estimator_gqa.py"
+
+[[exercises.tasks]]
+id = 1
+title = "kv_cache_bytes"
+hint = """
+head_dim is emb_dim // n_heads, but the cache stores only n_kv_heads heads of that size.
+Each layer keeps two tensors (keys and values) of batch times n_kv_heads times context_length times head_dim elements.
+Multiply by bytes_per_elem and by n_layers, and keep everything in integers.
+GPT-2 small in fp32 at 1024 tokens should give 75,497,472 bytes.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "expand_kv"
+hint = """
+Repeat each key or value head group_size times along dim 1, the head dim.
+Use repeat_interleave, which gives K1, K1, K2, K2. Tensor.repeat would tile the whole block as K1, K2, K1, K2 and pair query heads with the wrong keys.
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "GroupedQueryAttention"
+hint = """
+W_key and W_value output num_kv_groups * head_dim features, not d_out. All four Linear layers have no bias and take the dtype argument.
+Reshape queries to (b, num_heads, T, head_dim) and keys and values to (b, num_kv_groups, T, head_dim), transposing tokens and heads after the view.
+Apply RoPE to queries and keys first, then expand keys and values to num_heads with expand_kv.
+The rest is causal attention without dropout: mask sliced to [:T, :T] filled with -inf, scale by sqrt(head_dim), softmax, merge the heads back and apply out_proj.
+"""
+
+[[exercises]]
+name = "ex17_moe"
+read = "ch04/07_moe/README.md, gpt_with_kv_ffn.py vs gpt_with_kv_moe.py, and memory_estimator_moe.py"
+
+[[exercises.tasks]]
+id = 1
+title = "moe_param_counts"
+hint = """
+One SwiGLU expert has three bias-free matrices of emb_dim by hidden_dim each.
+The total stores every expert, while the active count only uses num_experts_per_tok of them.
+Add the router weights (emb_dim times num_experts) to both numbers, because every token goes through the router.
+"""
+
+[[exercises.tasks]]
+id = 2
+title = "route"
+hint = """
+Use torch.topk over the last dim to get the k largest logits and their expert indices.
+Apply the softmax to the selected k values only, not to all logits; the test checks that changing unselected logits does not change the probabilities.
+Return the probabilities and the indices, both of shape (..., k).
+"""
+
+[[exercises.tasks]]
+id = 3
+title = "MoEFeedForward"
+hint = """
+Build a bias-free gate plus three nn.ModuleLists named fc1, fc2 and fc3 with one Linear per expert, so the reference state dict loads.
+In forward, flatten to (batch * seq_len, emb_dim), route the gate logits with num_experts_per_tok, and reshape back at the end.
+For each expert, find the tokens whose top-k indices contain it, run only those rows through the SwiGLU expert, scale each row by that token's probability for this expert, and add it into a zero output with index_add_.
+Skip experts that no token picked: running every expert on every token gives gradients to unselected experts, which the test rejects.
+"""
