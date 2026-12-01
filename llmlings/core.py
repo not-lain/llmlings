@@ -1,6 +1,7 @@
 """Exercise list, progress state, test running, and the solution vault."""
 
 import ast
+import json
 import shutil
 import subprocess
 import sys
@@ -11,14 +12,75 @@ import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PACKAGE_DIR = ROOT / "llmlings"
-INFO_FILE = ROOT / "info.toml"
-STATE_FILE = ROOT / ".llmlings-state.txt"
+# Course content ships inside the package.
+PACKAGE_DIR = Path(__file__).resolve().parent
+INFO_FILE = PACKAGE_DIR / "info.toml"
 TEMPLATES = PACKAGE_DIR / "pristine"       # pristine/exercises/... and pristine/solutions/README.md
 SOLUTIONS_ZIP = PACKAGE_DIR / "solutions.zip"
-EXERCISES_DIR = ROOT / "exercises"
-SOLUTIONS_DIR = ROOT / "solutions"
+WORKSPACE_TEMPLATE = PACKAGE_DIR / "workspace"
+WORKSPACE_MARKER = "# llmlings workspace"   # first line of the workspace's pytest.ini
+
+# The learner's workspace: set by use_workspace() once the CLI has found it.
+WORKSPACE = EXERCISES_DIR = SOLUTIONS_DIR = STATE_FILE = None
+
+
+def use_workspace(root):
+    global WORKSPACE, EXERCISES_DIR, SOLUTIONS_DIR, STATE_FILE
+    WORKSPACE = Path(root).resolve()
+    EXERCISES_DIR = WORKSPACE / "exercises"
+    SOLUTIONS_DIR = WORKSPACE / "solutions"
+    STATE_FILE = WORKSPACE / ".llmlings-state.txt"
+
+
+def find_workspace(start=None):
+    """The nearest folder, from `start` upward, whose pytest.ini marks it as an llmlings workspace."""
+    here = Path(start or Path.cwd()).resolve()
+    for folder in (here, *here.parents):
+        ini = folder / "pytest.ini"
+        if ini.is_file() and WORKSPACE_MARKER in ini.read_text(encoding="utf-8", errors="replace"):
+            return folder
+    return None
+
+
+def llmlings_requirement():
+    """How the new workspace should depend on llmlings: the same source this copy came from."""
+    from importlib import metadata
+
+    try:
+        dist = metadata.distribution("llmlings")
+    except metadata.PackageNotFoundError:
+        return "llmlings"
+    direct = dist.read_text("direct_url.json")
+    if direct:
+        info = json.loads(direct)
+        if "vcs_info" in info:
+            rev = info["vcs_info"].get("requested_revision")
+            return f"llmlings @ git+{info['url']}" + (f"@{rev}" if rev else "")
+        if info.get("url", "").startswith("file:"):
+            return f"llmlings @ {info['url']}"
+    return f"llmlings>={dist.version}"
+
+
+def init_workspace(target):
+    """Create a new workspace folder (like `rustlings init`). Returns its path."""
+    target = Path(target).resolve()
+    if target.exists() and any(target.iterdir()):
+        raise SystemExit(f"{target} already exists and is not empty. Choose another folder.")
+    target.mkdir(parents=True, exist_ok=True)
+    names = {"pyproject.toml.tmpl": "pyproject.toml", "conftest.py.tmpl": "conftest.py",
+             "pytest.ini.tmpl": "pytest.ini", "gitignore": ".gitignore", "python-version": ".python-version",
+             "README.md": "README.md"}
+    for src, dst in names.items():
+        text = (WORKSPACE_TEMPLATE / src).read_text(encoding="utf-8")
+        if src == "pyproject.toml.tmpl":
+            text = text.replace("{llmlings}", llmlings_requirement())
+        (target / dst).write_text(text, encoding="utf-8")
+    shutil.copytree(WORKSPACE_TEMPLATE / "vscode", target / ".vscode")
+    use_workspace(target)
+    exercises = load_exercises()
+    ensure_workspace(exercises)
+    State(current=exercises[0].name).save(exercises)
+    return target
 
 PLACEHOLDER = (
     "# DON'T EDIT THIS SOLUTION FILE!\n"
@@ -136,14 +198,16 @@ class State:
     done: set = field(default_factory=set)
 
     @classmethod
-    def load(cls, path=STATE_FILE):
+    def load(cls, path=None):
+        path = path or STATE_FILE
         if not path.exists():
             return cls()
         lines = path.read_text(encoding="utf-8").splitlines()[1:]   # skip the header
         names = [l.strip() for l in lines if l.strip()]
         return cls(names[0] if names else None, set(names[1:]))
 
-    def save(self, exercises, path=STATE_FILE):
+    def save(self, exercises, path=None):
+        path = path or STATE_FILE
         order = [e.name for e in exercises]
         done = sorted(self.done, key=lambda n: order.index(n) if n in order else len(order))
         path.write_text("DON'T EDIT THIS FILE!\n\n" + (self.current or "") + "\n\n" + "\n".join(done) + "\n",
@@ -170,7 +234,7 @@ class State:
 # ---------------------------------------------------------------------------
 def _pytest(*args, capture=True):
     cmd = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--no-header", *args]
-    return subprocess.run(cmd, cwd=ROOT, capture_output=capture, text=True, encoding="utf-8", errors="replace")
+    return subprocess.run(cmd, cwd=WORKSPACE, capture_output=capture, text=True, encoding="utf-8", errors="replace")
 
 
 def run_file(path):
@@ -215,7 +279,7 @@ def check_all(exercises):
 def verify(exercises):
     """Maintainers: every hidden solution passes, every pristine stub fails only with NotImplementedError."""
     problems = []
-    work = ROOT / ".llmlings-verify"
+    work = WORKSPACE / ".llmlings-verify"
     shutil.rmtree(work, ignore_errors=True)
     try:
         extract_all_solutions(work / "solutions")

@@ -1,15 +1,26 @@
 """Tests for the llmlings runner. Run with: uv run pytest llmlings/tests"""
 
 import zipfile
+from pathlib import Path
 
 import pytest
 
 from llmlings import core
 
+REPO = Path(__file__).resolve().parents[2]
+
 
 @pytest.fixture(scope="module")
 def exercises():
     return core.load_exercises()
+
+
+@pytest.fixture
+def workspace(tmp_path):
+    """A fresh workspace made by `llmlings init`."""
+    root = core.init_workspace(tmp_path / "ws")
+    yield root
+    core.use_workspace(REPO)
 
 
 def test_info_toml_matches_templates_and_vault(exercises):
@@ -23,17 +34,50 @@ def test_info_toml_matches_templates_and_vault(exercises):
         assert set(zf.namelist()) == templates
 
 
-def test_every_exercise_has_a_title_and_hint(exercises):
+def test_every_exercise_has_a_title_hint_and_topic_readme(exercises):
     for e in exercises:
         assert e.title and e.title != e.name, e.name
-        assert len(e.hint) > 40, e.name
-        assert "—" not in e.hint, e.name
-
-
-def test_every_topic_has_a_readme(exercises):
-    for d in {e.dir for e in exercises}:
-        assert (core.TEMPLATES / "exercises" / d / "README.md").exists(), d
+        assert len(e.hint) > 40 and "—" not in e.hint, e.name
+        assert (core.TEMPLATES / "exercises" / e.dir / "README.md").exists(), e.dir
     assert (core.TEMPLATES / "solutions" / "README.md").exists()
+
+
+def test_repo_root_is_a_workspace_with_the_template_config():
+    assert core.find_workspace(REPO) == REPO
+    for name in ("pytest.ini", "conftest.py"):
+        assert (REPO / name).read_text(encoding="utf-8") == \
+            (core.WORKSPACE_TEMPLATE / f"{name}.tmpl").read_text(encoding="utf-8"), name
+
+
+def test_init_creates_a_complete_workspace(workspace, exercises):
+    for name in ("pyproject.toml", "pytest.ini", "conftest.py", ".gitignore", ".python-version", "README.md",
+                 ".vscode/settings.json", ".llmlings-state.txt", "solutions/README.md"):
+        assert (workspace / name).is_file(), name
+    assert all(e.path.read_bytes() == e.pristine.read_bytes() for e in exercises)
+    assert all(e.solution_path.read_text(encoding="utf-8") == core.PLACEHOLDER for e in exercises)
+    assert core.State.load().current == exercises[0].name
+    pyproject = (workspace / "pyproject.toml").read_text(encoding="utf-8")
+    assert "{llmlings}" not in pyproject and core.llmlings_requirement() in pyproject
+
+
+def test_init_refuses_a_non_empty_folder(tmp_path):
+    (tmp_path / "taken").mkdir()
+    (tmp_path / "taken" / "file.txt").write_text("x")
+    with pytest.raises(SystemExit):
+        core.init_workspace(tmp_path / "taken")
+
+
+def test_find_workspace_searches_upward(workspace, tmp_path):
+    assert core.find_workspace(workspace / "exercises" / "05_attention") == workspace
+    assert core.find_workspace(tmp_path) is None
+
+
+def test_ensure_workspace_never_overwrites_your_work(workspace, exercises):
+    first = exercises[0]
+    first.path.write_text("my work", encoding="utf-8")
+    first.path.with_name("extra.txt").write_text("notes", encoding="utf-8")
+    assert core.ensure_workspace(exercises) == []
+    assert first.path.read_text(encoding="utf-8") == "my work"
 
 
 def test_state_round_trip_and_next_pending(tmp_path, exercises):
@@ -56,50 +100,22 @@ def test_find_exercise(exercises):
         core.find_exercise(exercises, "nope")
 
 
-@pytest.fixture
-def workspace(tmp_path, monkeypatch):
-    monkeypatch.setattr(core, "EXERCISES_DIR", tmp_path / "exercises")
-    monkeypatch.setattr(core, "SOLUTIONS_DIR", tmp_path / "solutions")
-    return tmp_path
-
-
-def test_ensure_workspace_creates_missing_files_only(workspace, exercises):
-    first = exercises[0]
-    first.path.parent.mkdir(parents=True)
-    first.path.write_text("my work", encoding="utf-8")
-
-    created = core.ensure_workspace(exercises)
-    assert f"exercises/{first.rel_path}" not in created
-    assert first.path.read_text(encoding="utf-8") == "my work"
-    assert all(e.path.exists() for e in exercises)
-    assert all(e.solution_path.read_text(encoding="utf-8") == core.PLACEHOLDER for e in exercises)
-    assert (workspace / "solutions" / "README.md").exists()
-    assert core.ensure_workspace(exercises) == []
-
-
-def test_unlock_and_reset(workspace, exercises):
-    core.ensure_workspace(exercises)
+def test_unlock_reset_and_run(workspace, exercises):
     ex = core.find_exercise(exercises, "attention3")
+    passed, output = core.run_file(ex.path)
+    assert not passed and "NotImplementedError" in output
+
     core.unlock_solution(ex)
     solved = ex.solution_path.read_text(encoding="utf-8")
     assert "class CausalAttention" in solved and "raise NotImplementedError(" not in solved
-    others = [e for e in exercises if e != ex]
-    assert all(e.solution_path.read_text(encoding="utf-8") == core.PLACEHOLDER for e in others)
+    assert all(e.solution_path.read_text(encoding="utf-8") == core.PLACEHOLDER for e in exercises if e != ex)
+    passed, output = core.run_file(ex.solution_path)
+    assert passed, output
 
     ex.path.write_text("broken", encoding="utf-8")
     core.reset_exercise(ex)
     assert ex.path.read_bytes() == ex.pristine.read_bytes()
 
 
-def test_run_file_on_a_solution_passes(workspace, exercises):
-    ex = core.find_exercise(exercises, "embeddings1")
-    core.ensure_workspace(exercises)
-    core.unlock_solution(ex)
-    passed, output = core.run_file(ex.solution_path)
-    assert passed, output
-    passed, output = core.run_file(ex.path)
-    assert not passed and "NotImplementedError" in output
-
-
-def test_verify_whole_course(exercises):
+def test_verify_whole_course_in_a_fresh_workspace(workspace, exercises):
     assert core.verify(exercises) == []

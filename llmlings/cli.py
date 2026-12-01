@@ -80,7 +80,7 @@ def cmd_verify(exercises, args):
 
 def cmd_pack(exercises, args):
     files = core.pack_solutions(args.src)
-    print(f"Packed {len(files)} solutions into {core.SOLUTIONS_ZIP.relative_to(core.ROOT)}")
+    print(f"Packed {len(files)} solutions into {core.SOLUTIONS_ZIP}")
 
 
 def cmd_unpack(exercises, args):
@@ -88,9 +88,29 @@ def cmd_unpack(exercises, args):
     print(f"Extracted every solution to {dest} (spoilers!)")
 
 
+def cmd_init(args):
+    target = core.init_workspace(args.path)
+    print(f"Created your llmlings workspace in {target}\n")
+    print("Next:")
+    print(f"  cd {args.path}")
+    print("  uv run llmlings      # the first run installs PyTorch and friends into .venv/")
+    print("\nThen open the folder in your editor and start with exercises/00_intro/intro1.py.")
+
+
+NEEDS_TESTS = {None, "watch", "run", "check-all", "verify"}
+
+
+def missing_test_dependencies():
+    import importlib.util
+
+    return [m for m in ("pytest", "torch", "tiktoken", "llms_from_scratch") if importlib.util.find_spec(m) is None]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="llmlings", description="Rustlings-style exercises for building an LLM.")
     sub = parser.add_subparsers(dest="command")
+    p = sub.add_parser("init", help="create a new workspace folder to work in")
+    p.add_argument("path", nargs="?", default="llmlings", help="folder to create (default: ./llmlings)")
     sub.add_parser("watch", help="interactive mode (default)")
     sub.add_parser("list", help="show progress for every exercise")
     p = sub.add_parser("hint", help="print the hint for the current (or a named) exercise")
@@ -114,7 +134,21 @@ def main(argv=None):
         "unpack": cmd_unpack,
     }
     try:
+        if args.command == "init":
+            return cmd_init(args)
         exercises = core.load_exercises()
+        if args.command in ("pack", "unpack"):
+            return handlers[args.command](exercises, args)
+
+        root = core.find_workspace()
+        if root is None:
+            raise SystemExit("This folder is not an llmlings workspace.\n"
+                             "Create one with `llmlings init` (or `uvx --from git+https://github.com/not-lain/llmlings "
+                             "llmlings init`), then `cd` into it.")
+        core.use_workspace(root)
+        if args.command in NEEDS_TESTS and (missing := missing_test_dependencies()):
+            raise SystemExit(f"Missing {', '.join(missing)}. Run llmlings from inside the workspace with "
+                             "`uv run llmlings`, which installs the course dependencies into .venv/.")
         created = core.ensure_workspace(exercises)
         if created and args.command not in (None, "watch"):
             print(f"Created {len(created)} files in exercises/ from the originals.")
