@@ -1,7 +1,9 @@
 """Exercise list, progress state, test running, and the solution vault."""
 
+import ast
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -83,6 +85,13 @@ class State:
         data = json.loads(path.read_text(encoding="utf-8"))
         return cls(data.get("current"), set(data.get("done", [])), set(data.get("unlocked", [])))
 
+    def upgrade(self, steps):
+        """Older versions unlocked whole exercises; expand those names to their task keys."""
+        legacy = {u for u in self.unlocked if ":" not in u}
+        self.unlocked -= legacy
+        self.unlocked |= {s.key for s in steps if s.exercise in legacy}
+        return self
+
     def save(self, path=STATE_FILE):
         data = {"current": self.current, "done": sorted(self.done), "unlocked": sorted(self.unlocked)}
         path.write_text(json.dumps(data, indent=2), encoding="utf-8")
@@ -156,16 +165,101 @@ def check_all(steps):
 # ---------------------------------------------------------------------------
 # Reset and solutions
 # ---------------------------------------------------------------------------
+def ensure_exercises(exercises_dir=None):
+    """Create exercises/ from the original stubs, without touching files that already exist.
+
+    exercises/ is not tracked by git, so a fresh clone starts from unsolved stubs and
+    your own work never ends up in the repository. Returns the names of created files.
+    """
+    exercises_dir = Path(exercises_dir or ROOT / "exercises")
+    exercises_dir.mkdir(exist_ok=True)
+    (exercises_dir / "__init__.py").touch()
+    created = []
+    for stub in sorted(PRISTINE_DIR.glob("ex*.py")):
+        target = exercises_dir / stub.name
+        if not target.exists():
+            shutil.copyfile(stub, target)
+            created.append(stub.name)
+    return created
+
+
 def reset_exercise(exercise):
     shutil.copyfile(PRISTINE_DIR / f"{exercise}.py", ROOT / "exercises" / f"{exercise}.py")
 
 
-def unlock_solution(exercise):
-    """Extract one solution from the vault into solutions/. Returns its path."""
+def _task_of_definitions(exercise):
+    """Map each top-level name in the stub to the `# Task N` section it sits in (0 = before Task 1)."""
+    src = (PRISTINE_DIR / f"{exercise}.py").read_text(encoding="utf-8")
+    headers = [(i + 1, int(m.group(1))) for i, line in enumerate(src.splitlines())
+               if (m := re.match(r"# Task (\d+)", line))]
+    owner = {}
+    for node in ast.parse(src).body:
+        task = max((t for ln, t in headers if ln < node.lineno), default=0)
+        for name in _defined_names(node):
+            owner[name] = task
+    return owner
+
+
+def _defined_names(node):
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return [node.name]
+    if isinstance(node, ast.Assign):
+        return [t.id for t in node.targets if isinstance(t, ast.Name)]
+    if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+        return [node.target.id]
+    return []
+
+
+def partial_solution(exercise, unlocked_tasks, titles):
+    """Source for solutions/<exercise>.py showing only the unlocked tasks' code."""
+    with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
+        src = zf.read(f"{exercise}.py").decode("utf-8")
+    tree = ast.parse(src)
+    lines = src.splitlines()
+    owner = _task_of_definitions(exercise)
+
+    def segment(node):
+        start = min([node.lineno] + [d.lineno for d in getattr(node, "decorator_list", [])])
+        return "\n".join(lines[start - 1:node.end_lineno])
+
+    # Helpers that only exist in the solution belong to the first task that uses them.
+    for node in tree.body:
+        for name in _defined_names(node):
+            if name not in owner:
+                users = [owner[n] for other in tree.body for n in _defined_names(other)
+                         if n in owner and any(isinstance(x, ast.Name) and x.id == name for x in ast.walk(other))]
+                owner[name] = min(users, default=0)
+
+    preamble, by_task = [], {}
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)) or (
+            isinstance(node, ast.Expr) and isinstance(getattr(node, "value", None), ast.Constant)
+        ):
+            preamble.append(segment(node))
+            continue
+        names = _defined_names(node)
+        task = owner.get(names[0], 0) if names else 0
+        by_task.setdefault(task, []).append(segment(node))
+
+    header = "\n".join(preamble).replace('"""\nimport', '"""\n\nimport', 1).replace('"""\nfrom', '"""\n\nfrom', 1)
+    out = [header] + by_task.get(0, [])
+    for task in sorted(titles):
+        bar = "# " + "-" * 75
+        out.append(f"{bar}\n# Task {task}: {titles[task]}\n{bar}")
+        if task in unlocked_tasks:
+            out.extend(by_task.get(task, []))
+        else:
+            out.append(f"# Locked. Pass task {task} to unlock its solution.")
+    return "\n\n\n".join(out) + "\n"
+
+
+def write_solution(steps, exercise, unlocked_keys):
+    """Rewrite solutions/<exercise>.py with every unlocked task of that exercise. Returns its path."""
+    titles = {s.task: s.title for s in steps if s.exercise == exercise}
+    tasks = {s.task for s in steps if s.exercise == exercise and s.key in unlocked_keys}
     UNLOCKED_DIR.mkdir(exist_ok=True)
     target = UNLOCKED_DIR / f"{exercise}.py"
-    with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
-        target.write_bytes(zf.read(f"{exercise}.py"))
+    target.write_text(partial_solution(exercise, tasks, titles), encoding="utf-8")
     return target
 
 
@@ -186,3 +280,16 @@ def pack_solutions(src_dir):
         for f in files:
             zf.write(f, f.name)
     return files
+
+
+def unlock_tasks(state, steps, keys):
+    """Mark task keys as unlocked and rewrite the affected solution files. Returns the new key set."""
+    new = set(keys) - state.unlocked
+    state.unlocked |= new
+    for exercise in dict.fromkeys(k.split(":")[0] for k in sorted(new)):
+        write_solution(steps, exercise, state.unlocked)
+    return new
+
+
+def solution_path(exercise):
+    return (UNLOCKED_DIR / f"{exercise}.py").relative_to(ROOT)

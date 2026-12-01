@@ -39,9 +39,41 @@ def test_pristine_stubs_and_vault_cover_every_exercise(steps):
 
 
 def test_solutions_are_not_lying_around():
-    leaked = [p.name for p in (core.ROOT / "solutions").glob("ex*.py")] if (core.ROOT / "solutions").exists() else []
-    state = core.State.load()
-    assert set(p.removesuffix(".py") for p in leaked) <= state.unlocked
+    folder = core.ROOT / "solutions"
+    visible = {p.stem for p in folder.glob("ex*.py")} if folder.exists() else set()
+    unlocked_exercises = {k.split(":")[0] for k in core.State.load().unlocked}
+    assert visible <= unlocked_exercises
+
+
+def _top_level_names(src):
+    import ast
+
+    return {n for node in ast.parse(src).body for n in core._defined_names(node)}
+
+
+def test_partial_solution_reveals_only_unlocked_tasks(steps):
+    with zipfile.ZipFile(core.SOLUTIONS_ZIP) as zf:
+        for exercise in core.exercise_names(steps):
+            titles = {s.task: s.title for s in steps if s.exercise == exercise}
+            full = _top_level_names(zf.read(f"{exercise}.py").decode())
+            owner = core._task_of_definitions(exercise)
+
+            assert _top_level_names(core.partial_solution(exercise, set(titles), titles)) == full
+            nothing = _top_level_names(core.partial_solution(exercise, set(), titles))
+            assert all(owner.get(n, 0) == 0 for n in nothing), (exercise, nothing)
+            first = _top_level_names(core.partial_solution(exercise, {1}, titles))
+            assert {n for n in first if owner.get(n) not in (None, 0)} <= {n for n, t in owner.items() if t == 1}
+
+
+def test_unlock_tasks_writes_solution_file(tmp_path, monkeypatch, steps):
+    monkeypatch.setattr(core, "UNLOCKED_DIR", tmp_path)
+    state = core.State()
+    key = "ex05_attention:task1"
+    assert core.unlock_tasks(state, steps, [key]) == {key}
+    text = (tmp_path / "ex05_attention.py").read_text(encoding="utf-8")
+    assert "def simple_attention" in text and "class MultiHeadAttention" not in text
+    assert "Locked. Pass task 4" in text
+    assert core.unlock_tasks(state, steps, [key]) == set()
 
 
 def test_state_round_trip_and_next_pending(tmp_path, steps):
@@ -81,3 +113,19 @@ def test_run_step_passes_in_solutions_mode(monkeypatch, steps):
 def test_check_all_in_solutions_mode_passes_everything(monkeypatch, steps):
     monkeypatch.setenv("LLMLINGS_TARGET", "solutions")
     assert core.check_all(steps) == {s.key for s in steps}
+
+
+def test_legacy_unlocked_exercise_names_upgrade(steps):
+    state = core.State(unlocked={"ex01_tokenizer", "ex05_attention:task1"}).upgrade(steps)
+    ex01 = {s.key for s in steps if s.exercise == "ex01_tokenizer"}
+    assert state.unlocked == ex01 | {"ex05_attention:task1"}
+
+
+def test_ensure_exercises_creates_missing_stubs_only(tmp_path):
+    (tmp_path / "ex01_tokenizer.py").write_text("my work", encoding="utf-8")
+    created = core.ensure_exercises(tmp_path)
+    assert "ex01_tokenizer.py" not in created
+    assert (tmp_path / "ex01_tokenizer.py").read_text(encoding="utf-8") == "my work"
+    assert len(created) == len(list(core.PRISTINE_DIR.glob("ex*.py"))) - 1
+    assert (tmp_path / "__init__.py").exists()
+    assert core.ensure_exercises(tmp_path) == []

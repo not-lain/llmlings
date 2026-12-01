@@ -12,7 +12,7 @@ def cmd_watch(steps, args):
 
 
 def cmd_list(steps, args):
-    state = core.State.load()
+    state = core.State.load().upgrade(steps)
     current = state.current_step(steps)
     for s in steps:
         mark = "done" if s.key in state.done else "    "
@@ -22,7 +22,7 @@ def cmd_list(steps, args):
 
 
 def cmd_hint(steps, args):
-    step = core.State.load().current_step(steps)
+    step = core.State.load().upgrade(steps).current_step(steps)
     if step is None:
         print("Everything is done. No hints needed!")
         return
@@ -35,18 +35,14 @@ def cmd_run(steps, args):
 
 
 def cmd_check_all(steps, args):
-    state = core.State.load()
+    state = core.State.load().upgrade(steps)
     state.done = core.check_all(steps)
-    newly = []
-    for name in core.exercise_names(steps):
-        if name not in state.unlocked and state.exercise_complete(steps, name):
-            core.unlock_solution(name)
-            state.unlocked.add(name)
-            newly.append(name)
+    new = core.unlock_tasks(state, steps, state.done)
     state.save()
     print(f"{len(state.done)}/{len(steps)} tasks pass.")
-    for name in newly:
-        print(f"Solution unlocked: solutions/{name}.py")
+    for key in sorted(new):
+        exercise, task = key.split(":")
+        print(f"Unlocked {task} solution in {core.solution_path(exercise)}")
 
 
 def cmd_reset(steps, args):
@@ -57,7 +53,7 @@ def cmd_reset(steps, args):
             print("Cancelled.")
             return
     core.reset_exercise(exercise)
-    state = core.State.load()
+    state = core.State.load().upgrade(steps)
     state.done -= {s.key for s in steps if s.exercise == exercise}
     state.save()
     print(f"Reset exercises/{exercise}.py")
@@ -96,6 +92,9 @@ def main(argv=None):
         "check-all": cmd_check_all, "reset": cmd_reset, "pack": cmd_pack, "unpack": cmd_unpack,
     }
     try:
+        created = core.ensure_exercises()
+        if created and args.command not in (None, "watch"):
+            print(f"Created {len(created)} exercise files in exercises/ from the original stubs.")
         handlers[args.command](core.load_steps(), args)
     except KeyboardInterrupt:
         print()

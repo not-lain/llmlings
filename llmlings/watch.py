@@ -23,7 +23,7 @@ def progress_bar(done, total, width=30):
 class Watch:
     def __init__(self, steps):
         self.steps = steps
-        self.state = core.State.load()
+        self.state = core.State.load().upgrade(steps)
         self.step = self.state.current_step(steps) or steps[0]
         self.passed = False
         self.output = ""
@@ -44,19 +44,12 @@ class Watch:
         clear()
         print(f"{DIM}Running {self.step.key} ...{RESET}", flush=True)
         self.passed, self.output = core.run_step(self.step)
-        if self.passed and self.step.key not in self.state.done:
+        if self.passed:
             self.state.done.add(self.step.key)
-            self._maybe_unlock(self.step.exercise)
+            core.unlock_tasks(self.state, self.steps, [self.step.key])
         self.state.current = self.step.key
         self.state.save()
         self.render()
-
-    def _maybe_unlock(self, exercise):
-        if exercise in self.state.unlocked or not self.state.exercise_complete(self.steps, exercise):
-            return
-        path = core.unlock_solution(exercise)
-        self.state.unlocked.add(exercise)
-        self.message = f"{GREEN}Exercise complete! Solution unlocked: {path.relative_to(core.ROOT)}{RESET}"
 
     def next_step(self):
         nxt = self.state.next_pending(self.steps, after=self.step.key)
@@ -70,8 +63,7 @@ class Watch:
         clear()
         print(f"{DIM}Running every exercise test ...{RESET}", flush=True)
         self.state.done = core.check_all(self.steps)
-        for name in core.exercise_names(self.steps):
-            self._maybe_unlock(name)
+        core.unlock_tasks(self.state, self.steps, self.state.done)
         self.state.save()
         self.message = f"Check all: {len(self.state.done)}/{len(self.steps)} tasks pass."
         self.rerun()
@@ -115,7 +107,8 @@ class Watch:
             footer += ["", self.message]
 
         if self.passed:
-            body = [f"{GREEN}{BOLD}Task done!{RESET} Press {BOLD}n{RESET} for the next task."]
+            body = [f"{GREEN}{BOLD}Task done!{RESET} Press {BOLD}n{RESET} for the next task.", "",
+                    f"Compare with the solution: {BOLD}{core.solution_path(s.exercise)}{RESET} (task {s.task})"]
         else:
             output = [line for line in self.output.rstrip().splitlines()
                       if not line.startswith("!!!!") and line.strip(".FEsx ")]

@@ -44,16 +44,16 @@ uv run llmlings check-all      # rerun everything, update progress
 uv run llmlings reset ex05     # restore exercises/ex05_attention.py
 ```
 
-**Solutions are hidden until you earn them.** They are packed into `llmlings/solutions.zip`. When every task of an exercise passes, that exercise's solution appears in `solutions/` so you can compare. (It is a zip, not a safe: it only keeps answers out of sight and out of search results.)
+**Solutions are hidden until you earn them.** They are packed into `llmlings/solutions.zip`. Each time a task passes, its solution is added to `solutions/exNN_*.py` (a separate folder, like rustlings), so you can compare it with your code right away. Tasks you have not solved yet show up there as locked placeholders. (It is a zip, not a safe: it only keeps answers out of sight and out of search results.)
 
 ## Layout
 
 ```
-exercises/   your files: stubs with TODOs (edit these)
-solutions/   unlocked solutions appear here as you finish exercises
+exercises/   your files: stubs with TODOs (edit these). Created on first run, not tracked by git
+solutions/   solutions appear here task by task as you pass them
 tests/       graded checks, one file per exercise
 info.toml    exercise order, task titles, and hints
-llmlings/    the runner, the original stubs (for reset), and the solution zip
+llmlings/    the runner, the original stubs (pristine/, used to create and reset exercises/), and the solution zip
 data/        the-verdict.txt (the book's small training text)
 ```
 

@@ -7,7 +7,9 @@ __pycache__/
 build/
 dist/
 
-# llmlings: personal progress and unlocked solutions (recreated from llmlings/solutions.zip)
+# llmlings: your work, progress, and unlocked solutions.
+# exercises/ is created from llmlings/pristine/ on first run, so the repo only holds unsolved stubs.
+exercises/
 .llmlings-state.json
 solutions/
 

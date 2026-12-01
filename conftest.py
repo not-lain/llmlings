@@ -13,12 +13,17 @@ DATA_DIR = ROOT / "data"
 sys.path.insert(0, str(REFERENCE_PKG))
 sys.path.insert(0, str(ROOT))
 
+# exercises/ is not tracked by git: create any missing stubs on a fresh clone.
+from llmlings.core import ensure_exercises  # noqa: E402
+
+ensure_exercises()
+
 
 def pytest_addoption(parser):
     parser.addoption(
         "--solutions",
         action="store_true",
-        help="Run the tests against solutions/ instead of exercises/.",
+        help="Run the tests against the hidden solutions in llmlings/solutions.zip.",
     )
 
 
