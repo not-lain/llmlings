@@ -19,8 +19,10 @@ dist/
 old-layout-backup/
 .stage/
 
-# Editors and OS
-.vscode/
+# Editors and OS (the shared VS Code settings are tracked)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db

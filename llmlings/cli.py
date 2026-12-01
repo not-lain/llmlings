@@ -35,6 +35,8 @@ def cmd_run(exercises, args):
     ex = core.find_exercise(exercises, args.exercise) if args.exercise else state.current_exercise(exercises)
     passed, output = core.run_file(ex.path)
     print(output)
+    if tip := core.explain(output):
+        print(tip)
     if passed:
         state.done.add(ex.name)
         core.unlock_solution(ex)

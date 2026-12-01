@@ -180,6 +180,17 @@ def run_file(path):
     return proc.returncode == 0, proc.stdout + proc.stderr
 
 
+def explain(output):
+    """A plain-English tip for errors that stop the tests from even running."""
+    if "IndentationError" in output or "TabError" in output:
+        return ("Tip: Python could not read the file because of its indentation. Every line inside a\n"
+                "function must start at the same column as its docstring (4 spaces in these files),\n"
+                "and you should use spaces, not tabs.")
+    if "SyntaxError" in output:
+        return "Tip: Python could not read the file. Look at the line shown above for a typo."
+    return ""
+
+
 def junit_results(paths):
     """Run pytest on `paths`; return {module name: list of (passed, failure message)}."""
     with tempfile.TemporaryDirectory() as tmp:

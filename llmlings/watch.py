@@ -118,6 +118,8 @@ class Watch:
             if len(output) > room:
                 output = output[: room - 1] + [f"{DIM}... ({len(output) - room + 1} more lines){RESET}"]
             body = [f"{RED}Not passing yet.{RESET} Save the file to rerun.", ""] + output
+            if tip := core.explain(self.output):
+                body += ["", f"{YELLOW}{tip}{RESET}"]
         print("\n".join(body + footer))
         print(f"\n{DIM}n next  h hint  l list  r rerun  c check all  x reset  q quit{RESET}", flush=True)
 
