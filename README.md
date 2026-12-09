@@ -1,5 +1,11 @@
 # llmlings
 
+[![PyPI](https://img.shields.io/pypi/v/llmlings)](https://pypi.org/project/llmlings/)
+[![Python](https://img.shields.io/pypi/pyversions/llmlings)](https://pypi.org/project/llmlings/)
+[![CI](https://github.com/not-lain/llmlings/actions/workflows/ci.yml/badge.svg)](https://github.com/not-lain/llmlings/actions/workflows/ci.yml)
+[![License](https://img.shields.io/pypi/l/llmlings)](https://github.com/not-lain/llmlings/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/pypi/dm/llmlings)](https://pypi.org/project/llmlings/)
+
 Small exercises that get you building a GPT-style LLM from scratch, in the style of [rustlings](https://github.com/rust-lang/rustlings): tokenizer, attention, the GPT model, pretraining, finetuning, and modern pieces like the KV cache, RoPE, grouped-query attention, and mixture of experts.
 
 The exercises follow the book code in [LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch) ("Build a Large Language Model From Scratch", Sebastian Raschka).
@@ -8,17 +14,39 @@ The exercises follow the book code in [LLMs-from-scratch](https://github.com/ras
 
 ## Getting started
 
-You only need [uv](https://docs.astral.sh/uv/getting-started/installation/). It works the same on Linux, macOS, and Windows, and it installs Python for you if needed. No need to clone this repo: llmlings is [on PyPI](https://pypi.org/project/llmlings/).
+llmlings runs on Linux, macOS, and Windows. You only need [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python, PyTorch, and everything else for you. You don't need a GPU, and you don't need to clone this repo: llmlings is [on PyPI](https://pypi.org/project/llmlings/).
+
+### 1. Create your workspace
 
 ```bash
 uvx llmlings init
+```
+
+This creates a `llmlings/` folder with the exercises, a `solutions/` folder that fills in as you go, and the course dependencies. Pass a name to use a different folder, for example `uvx llmlings init my-llm`.
+
+### 2. Start the course
+
+```bash
 cd llmlings
 uv run llmlings
 ```
 
-`llmlings init` creates a `llmlings/` folder with everything you need (pass another name to use a different folder). The first `uv run llmlings` installs PyTorch and the book's reference code ([llms-from-scratch](https://pypi.org/project/llms-from-scratch/)) into `llmlings/.venv/`. No GPU is needed: on Linux it uses the smaller CPU-only build of PyTorch.
+The first run takes a minute: it installs PyTorch and the book's reference code ([llms-from-scratch](https://pypi.org/project/llms-from-scratch/)) into `llmlings/.venv/`. On Linux it uses the smaller CPU-only build of PyTorch.
 
-Open the `llmlings/` folder in your editor (VS Code picks up `.venv` and the settings in `.vscode/`), keep the terminal next to it, and start with the file llmlings names.
+### 3. Solve your first exercise
+
+Open the `llmlings/` folder in your editor (VS Code picks up `.venv` and the settings in `.vscode/`) and keep the terminal next to it. Open `exercises/00_intro/intro1.py`, replace the `raise NotImplementedError("TODO")` line, and save. llmlings reruns the tests right away. When they pass, press `n` for the next exercise.
+
+### Coming back later
+
+Your progress is saved in the workspace. To pick up where you left off:
+
+```bash
+cd llmlings
+uv run llmlings
+```
+
+To update to the latest llmlings, run `uv lock --upgrade-package llmlings` inside the workspace. Your code in `exercises/` is never touched.
 
 ## Working through the exercises
 

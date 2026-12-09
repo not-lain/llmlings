@@ -35,5 +35,6 @@ jobs:
           name: dist
           path: dist/
 
-      - name: Upload to PyPI
-        run: uv publish
+      # The PyPA action also signs and uploads attestations, so PyPI shows provenance.
+      - name: Upload to PyPI (with attestations)
+        uses: pypa/gh-action-pypi-publish@release/v1
