@@ -55,7 +55,7 @@ uv run llmlings verify        # every solution passes, every stub fails only wit
 uv run pytest llmlings/tests  # tests for the runner, including a full verify in a fresh workspace
 ```
 
-CI runs the same checks, plus the full `init` flow, on Linux, macOS, and Windows.
+CI runs the same checks, plus the full `init` flow, on Linux and Windows.
 
 ## Releasing
 
