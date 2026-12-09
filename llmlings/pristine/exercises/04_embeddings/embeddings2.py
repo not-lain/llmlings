@@ -30,11 +30,11 @@ class InputEmbedding(nn.Module):
     device as `in_idx`. Broadcasting adds them to every batch row.
     """
 
-    def __init__(self, vocab_size, emb_dim, context_length):
+    def __init__(self, vocab_size: int, emb_dim: int, context_length: int) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, in_idx):
+    def forward(self, in_idx: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

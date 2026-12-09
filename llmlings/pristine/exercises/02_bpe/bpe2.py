@@ -12,7 +12,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/02_bpe/bpe2.py`.
 # ---------------------------------------------------------------------------
 
 
-def merge_pair(ids, pair, new_id):
+def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
     """Replace every non-overlapping occurrence of `pair` in `ids` by `new_id`.
 
     Args:

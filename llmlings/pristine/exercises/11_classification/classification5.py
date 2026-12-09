@@ -10,7 +10,9 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/11_classification/c
 import torch
 import torch.nn as nn
 import pandas as pd
+import tiktoken
 from torch.utils.data import Dataset
+from llms_from_scratch.ch04 import GPTModel
 
 
 # ---------------------------------------------------------------------------
@@ -18,7 +20,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def classify_text(text, model, tokenizer, device, max_length, pad_token_id=50256):
+def classify_text(text: str, model: GPTModel, tokenizer: tiktoken.Encoding, device: str | torch.device, max_length: int, pad_token_id: int = 50256) -> str:
     """Classify one text as "spam" (label 1) or "not spam" (label 0).
 
     Args:
@@ -65,11 +67,11 @@ TEXTS = [
 
 
 @pytest.fixture
-def tokenizer():
+def tokenizer() -> tiktoken.Encoding:
     return tiktoken.get_encoding("gpt2")
 
 
-def make_classifier(seed=0):
+def make_classifier(seed: int = 0) -> GPTModel:
     torch.manual_seed(seed)
     model = GPTModel(CFG)
     model.out_head = torch.nn.Linear(CFG["emb_dim"], 2)

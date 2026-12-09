@@ -22,7 +22,7 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def encode_text(text):
+def encode_text(text: str) -> list[int]:
     """Encode `text` with the GPT-2 BPE tokenizer and return a list of ints.
 
     The special token "<|endoftext|>" must be allowed, so it becomes the
@@ -39,7 +39,7 @@ def encode_text(text):
 # ---------------------------------------------------------------------------
 
 
-def sliding_windows(token_ids, max_length, stride):
+def sliding_windows(token_ids: list[int], max_length: int, stride: int) -> tuple[torch.Tensor, torch.Tensor]:
     """Cut a list of token ids into overlapping input and target windows.
 
     Returns (inputs, targets), two LongTensors of shape (num_windows, max_length).
@@ -62,7 +62,7 @@ def sliding_windows(token_ids, max_length, stride):
 # ---------------------------------------------------------------------------
 
 
-def embed_batch(inputs, tok_emb, pos_emb):
+def embed_batch(inputs: torch.Tensor, tok_emb: nn.Embedding, pos_emb: nn.Embedding) -> torch.Tensor:
     """Turn a batch of token ids into GPT input embeddings.
 
     inputs:  LongTensor of shape (batch, seq_len)

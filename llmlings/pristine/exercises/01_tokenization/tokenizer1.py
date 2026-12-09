@@ -20,7 +20,7 @@ SPLIT_PATTERN = r'([,.:;?_!"()\']|--|\s)'
 # ---------------------------------------------------------------------------
 
 
-def split_text(text):
+def split_text(text: str) -> list[str]:
     """Split `text` into word and punctuation tokens.
 
     Args:

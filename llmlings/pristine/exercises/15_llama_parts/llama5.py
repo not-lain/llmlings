@@ -19,7 +19,12 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def compute_rope_params(head_dim, theta_base=10_000, context_length=4096, freq_config=None):
+def compute_rope_params(
+    head_dim: int,
+    theta_base: float = 10_000,
+    context_length: int = 4096,
+    freq_config: dict[str, float] | None = None,
+) -> tuple[torch.Tensor, torch.Tensor]:
     assert head_dim % 2 == 0, "head_dim must be even"
     inv_freq = 1.0 / theta_base ** (torch.arange(0, head_dim, 2).float() / head_dim)
     if freq_config is not None:
@@ -36,7 +41,7 @@ def compute_rope_params(head_dim, theta_base=10_000, context_length=4096, freq_c
 # ---------------------------------------------------------------------------
 
 
-def scale_inv_freq_llama31(inv_freq, freq_config):
+def scale_inv_freq_llama31(inv_freq: torch.Tensor, freq_config: dict[str, float]) -> torch.Tensor:
     """Stretch low frequencies for longer context, as in Llama 3.1 / 3.2.
 
     Args:

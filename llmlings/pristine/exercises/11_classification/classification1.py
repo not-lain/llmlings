@@ -18,7 +18,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def create_balanced_dataset(df):
+def create_balanced_dataset(df: pd.DataFrame) -> pd.DataFrame:
     """Undersample the "ham" rows so there are as many as "spam" rows.
 
     Args:
@@ -34,7 +34,7 @@ def create_balanced_dataset(df):
     raise NotImplementedError("TODO")
 
 
-def random_split(df, train_frac, validation_frac):
+def random_split(df: pd.DataFrame, train_frac: float, validation_frac: float) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Shuffle `df` and split it into train, validation and test parts.
 
     Args:
@@ -64,7 +64,7 @@ from llms_from_scratch import ch06
 from llms_from_scratch.ch04 import GPTModel
 
 
-def make_label_df(n_ham=12, n_spam=4):
+def make_label_df(n_ham: int = 12, n_spam: int = 4) -> pd.DataFrame:
     rows = [{"Label": "ham", "Text": f"ham message {i}"} for i in range(n_ham)]
     rows += [{"Label": "spam", "Text": f"spam message {i}"} for i in range(n_spam)]
     return pd.DataFrame(rows)

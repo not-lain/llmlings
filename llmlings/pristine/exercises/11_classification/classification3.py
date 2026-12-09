@@ -11,6 +11,7 @@ import torch
 import torch.nn as nn
 import pandas as pd
 from torch.utils.data import Dataset
+from llms_from_scratch.ch04 import GPTModel
 
 
 # ---------------------------------------------------------------------------
@@ -18,7 +19,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def convert_to_classifier(model, num_classes):
+def convert_to_classifier(model: GPTModel, num_classes: int) -> GPTModel:
     """Prepare a GPTModel (llms_from_scratch.ch04) for classification finetuning, in place.
 
     Steps:

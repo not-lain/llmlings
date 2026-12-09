@@ -12,6 +12,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/07_pretraining/pret
 
 import math
 import torch
+from torch.utils.data import DataLoader
 
 
 # ---------------------------------------------------------------------------
@@ -19,13 +20,13 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def calc_loss_batch(input_batch, target_batch, model, device):
+def calc_loss_batch(input_batch: torch.Tensor, target_batch: torch.Tensor, model: torch.nn.Module, device: str | torch.device) -> torch.Tensor:
     input_batch, target_batch = input_batch.to(device), target_batch.to(device)
     logits = model(input_batch)
     return torch.nn.functional.cross_entropy(logits.flatten(0, 1), target_batch.flatten())
 
 
-def calc_loss_loader(data_loader, model, device, num_batches=None):
+def calc_loss_loader(data_loader: DataLoader, model: torch.nn.Module, device: str | torch.device, num_batches: int | None = None) -> float:
     if len(data_loader) == 0:
         return float("nan")
     num_batches = len(data_loader) if num_batches is None else min(num_batches, len(data_loader))
@@ -42,7 +43,7 @@ def calc_loss_loader(data_loader, model, device, num_batches=None):
 # ---------------------------------------------------------------------------
 
 
-def evaluate_model(model, train_loader, val_loader, device, eval_iter):
+def evaluate_model(model: torch.nn.Module, train_loader: DataLoader, val_loader: DataLoader, device: str | torch.device, eval_iter: int) -> tuple[float, float]:
     """Return (train_loss, val_loss) over `eval_iter` batches each.
 
     Put the model in eval mode and use torch.no_grad(), then switch back to
@@ -51,8 +52,9 @@ def evaluate_model(model, train_loader, val_loader, device, eval_iter):
     raise NotImplementedError("TODO")
 
 
-def train_model_simple(model, train_loader, val_loader, optimizer, device,
-                       num_epochs, eval_freq, eval_iter):
+def train_model_simple(model: torch.nn.Module, train_loader: DataLoader, val_loader: DataLoader,
+                       optimizer: torch.optim.Optimizer, device: str | torch.device,
+                       num_epochs: int, eval_freq: int, eval_iter: int) -> tuple[list[float], list[float], list[int]]:
     """Train like the book's train_model_simple, without the text sampling.
 
     For each epoch: model.train(), then for each batch: zero_grad, compute
@@ -88,7 +90,7 @@ CFG = {"vocab_size": 50257, "context_length": 16, "emb_dim": 32, "n_heads": 2,
 
 
 @pytest.fixture
-def loaders(verdict_text):
+def loaders(verdict_text: str) -> tuple[DataLoader, DataLoader]:
     text = verdict_text[:3000]
     split = int(0.9 * len(text))
     kwargs = dict(batch_size=4, max_length=16, stride=16, shuffle=False, drop_last=True)
@@ -97,7 +99,7 @@ def loaders(verdict_text):
 
 
 @pytest.fixture
-def model():
+def model() -> GPTModel:
     torch.manual_seed(123)
     return GPTModel(CFG)
 

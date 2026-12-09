@@ -29,11 +29,11 @@ class LayerNorm(nn.Module):
     and return scale * norm_x + shift.
     """
 
-    def __init__(self, emb_dim):
+    def __init__(self, emb_dim: int) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 
@@ -45,10 +45,10 @@ class GELU(nn.Module):
     Hint: torch.tanh, torch.pow, and torch.pi are all you need.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

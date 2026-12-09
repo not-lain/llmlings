@@ -16,7 +16,7 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def simple_attention(inputs):
+def simple_attention(inputs: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Compute attention scores, weights and context vectors for every token.
 
     Args:

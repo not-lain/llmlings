@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader, Dataset
 # ---------------------------------------------------------------------------
 
 
-def sliding_windows(token_ids, max_length, stride):
+def sliding_windows(token_ids: list[int], max_length: int, stride: int) -> list[tuple[list[int], list[int]]]:
     """Cut `token_ids` into (input, target) pairs for next-token prediction.
 
     Args:

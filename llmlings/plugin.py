@@ -8,6 +8,6 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
 @pytest.fixture(scope="session")
-def verdict_text():
+def verdict_text() -> str:
     """The short story "The Verdict" that the book trains on."""
     return (DATA_DIR / "the-verdict.txt").read_text(encoding="utf-8")

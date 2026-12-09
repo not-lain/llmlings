@@ -12,6 +12,8 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/quizzes/quiz2.py`.
 """
 
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 
@@ -48,11 +50,11 @@ class TransformerBlock(nn.Module):
     back. Attention uses norm1, the feed forward uses norm2.
     """
 
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 
@@ -61,7 +63,7 @@ class TransformerBlock(nn.Module):
 # ---------------------------------------------------------------------------
 
 
-def count_parameters(model):
+def count_parameters(model: nn.Module) -> int:
     """Return the total number of trainable values in `model` as an int.
 
     Hint: model.parameters() yields every weight tensor, and .numel() gives
@@ -70,7 +72,7 @@ def count_parameters(model):
     raise NotImplementedError("TODO")
 
 
-def count_parameters_tied(model):
+def count_parameters_tied(model: nn.Module) -> int:
     """Count the parameters of a GPTModel as if the output head were tied.
 
     GPT-2 reuses the token embedding matrix as the output layer (weight
@@ -95,7 +97,7 @@ TINY = {"vocab_size": 60, "context_length": 8, "emb_dim": 16, "n_heads": 4,
         "n_layers": 2, "drop_rate": 0.0, "qkv_bias": False}
 
 
-def _randomize_norms(module):
+def _randomize_norms(module: nn.Module) -> None:
     # LayerNorm starts as scale=1, shift=0. Random values make the wiring show.
     with torch.no_grad():
         for m in module.modules():

@@ -11,6 +11,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/01_tokenization/tok
 
 
 import re
+from collections.abc import Sequence
 
 
 # The book's split pattern: punctuation, double dashes, and whitespace are
@@ -23,24 +24,24 @@ SPLIT_PATTERN = r'([,.:;?_!"()\']|--|\s)'
 # ---------------------------------------------------------------------------
 
 
-def split_text(text):
+def split_text(text: str) -> list[str]:
     return [item.strip() for item in re.split(SPLIT_PATTERN, text) if item.strip()]
 
 
-def build_vocab(text, special_tokens=()):
+def build_vocab(text: str, special_tokens: Sequence[str] = ()) -> dict[str, int]:
     tokens = sorted(set(split_text(text))) + list(special_tokens)
     return {token: i for i, token in enumerate(tokens)}
 
 
 class SimpleTokenizerV1:
-    def __init__(self, vocab):
+    def __init__(self, vocab: dict[str, int]) -> None:
         self.str_to_int = vocab
         self.int_to_str = {i: s for s, i in vocab.items()}
 
-    def encode(self, text):
+    def encode(self, text: str) -> list[int]:
         return [self.str_to_int[s] for s in split_text(text)]
 
-    def decode(self, ids):
+    def decode(self, ids: list[int]) -> str:
         text = " ".join(self.int_to_str[i] for i in ids)
         return re.sub(r'\s+([,.?!"()\'])', r'\1', text)
 
@@ -64,13 +65,13 @@ class SimpleTokenizerV2:
     looking up the ids. decode works exactly like V1.
     """
 
-    def __init__(self, vocab):
+    def __init__(self, vocab: dict[str, int]) -> None:
         raise NotImplementedError("TODO")
 
-    def encode(self, text):
+    def encode(self, text: str) -> list[int]:
         raise NotImplementedError("TODO")
 
-    def decode(self, ids):
+    def decode(self, ids: list[int]) -> str:
         raise NotImplementedError("TODO")
 
 

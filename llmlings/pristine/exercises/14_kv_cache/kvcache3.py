@@ -10,6 +10,8 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/14_kv_cache/kvcache
 """
 
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 from llms_from_scratch.ch04 import FeedForward, LayerNorm
@@ -21,7 +23,7 @@ from llms_from_scratch.ch04 import FeedForward, LayerNorm
 
 
 class MultiHeadAttention(nn.Module):
-    def __init__(self, d_in, d_out, context_length, dropout, num_heads, qkv_bias=False):
+    def __init__(self, d_in: int, d_out: int, context_length: int, dropout: float, num_heads: int, qkv_bias: bool = False) -> None:
         super().__init__()
         assert d_out % num_heads == 0, "d_out must be divisible by num_heads"
         self.d_out = d_out
@@ -42,7 +44,7 @@ class MultiHeadAttention(nn.Module):
         self.register_buffer("cache_v", None, persistent=False)
         self.ptr_current_pos = 0
 
-    def forward(self, x, use_cache=False):
+    def forward(self, x: torch.Tensor, use_cache: bool = False) -> torch.Tensor:
         b, num_tokens, _ = x.shape
         queries = self.W_query(x).view(b, num_tokens, self.num_heads, self.head_dim)
         keys = self.W_key(x).view(b, num_tokens, self.num_heads, self.head_dim)
@@ -75,13 +77,13 @@ class MultiHeadAttention(nn.Module):
         context_vec = context_vec.contiguous().view(b, num_tokens, self.d_out)
         return self.out_proj(context_vec)
 
-    def reset_cache(self):
+    def reset_cache(self) -> None:
         self.cache_k, self.cache_v = None, None
         self.ptr_current_pos = 0
 
 
 class TransformerBlock(nn.Module):
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         self.att = MultiHeadAttention(
             d_in=cfg["emb_dim"],
@@ -95,7 +97,7 @@ class TransformerBlock(nn.Module):
         self.norm2 = LayerNorm(cfg["emb_dim"])
         self.drop_shortcut = nn.Dropout(cfg["drop_rate"])
 
-    def forward(self, x, use_cache=False):
+    def forward(self, x: torch.Tensor, use_cache: bool = False) -> torch.Tensor:
         shortcut = x
         x = self.att(self.norm1(x), use_cache=use_cache)
         x = self.drop_shortcut(x) + shortcut
@@ -106,7 +108,7 @@ class TransformerBlock(nn.Module):
 
 
 class GPTModel(nn.Module):
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         self.tok_emb = nn.Embedding(cfg["vocab_size"], cfg["emb_dim"])
         self.pos_emb = nn.Embedding(cfg["context_length"], cfg["emb_dim"])
@@ -116,7 +118,7 @@ class GPTModel(nn.Module):
         self.out_head = nn.Linear(cfg["emb_dim"], cfg["vocab_size"], bias=False)
         self.current_pos = 0
 
-    def forward(self, in_idx, use_cache=False):
+    def forward(self, in_idx: torch.Tensor, use_cache: bool = False) -> torch.Tensor:
         seq_len = in_idx.shape[1]
         start = self.current_pos if use_cache else 0
         pos_ids = torch.arange(start, start + seq_len, device=in_idx.device)
@@ -128,7 +130,7 @@ class GPTModel(nn.Module):
             x = blk(x, use_cache=use_cache)
         return self.out_head(self.final_norm(x))
 
-    def reset_kv_cache(self):
+    def reset_kv_cache(self) -> None:
         for blk in self.trf_blocks:
             blk.att.reset_cache()
         self.current_pos = 0
@@ -139,7 +141,7 @@ class GPTModel(nn.Module):
 # ---------------------------------------------------------------------------
 
 
-def generate_text_simple_cached(model, idx, max_new_tokens, context_size=None, use_cache=True):
+def generate_text_simple_cached(model: GPTModel, idx: torch.Tensor, max_new_tokens: int, context_size: int | None = None, use_cache: bool = True) -> torch.Tensor:
     """Greedy decoding, feeding only the newest token once the cache is primed.
 
     Args:
@@ -174,14 +176,14 @@ CFG = {"vocab_size": 50, "context_length": 16, "emb_dim": 16, "n_heads": 4,
        "n_layers": 2, "drop_rate": 0.0, "qkv_bias": True}
 
 
-def copy_weights(dst, src):
+def copy_weights(dst: nn.Module, src: nn.Module) -> None:
     # Reference modules may keep the causal mask in their state dict; ours must not.
     missing, unexpected = dst.load_state_dict(src.state_dict(), strict=False)
     assert not missing, f"missing keys: {missing}"
     assert all(k.endswith("mask") for k in unexpected), f"unexpected keys: {unexpected}"
 
 
-def make_models():
+def make_models() -> tuple[GPTModel, nn.Module]:
     from llms_from_scratch.kv_cache.gpt2 import GPTModel as RefGPT
 
     torch.manual_seed(123)

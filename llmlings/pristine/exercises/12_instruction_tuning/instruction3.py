@@ -12,6 +12,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/12_instruction_tuni
 
 import torch
 from torch.utils.data import Dataset
+import tiktoken
 
 
 # ---------------------------------------------------------------------------
@@ -19,7 +20,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def format_input(entry):
+def format_input(entry: dict[str, str]) -> str:
     instruction_text = (
         "Below is an instruction that describes a task. "
         "Write a response that appropriately completes the request."
@@ -30,17 +31,17 @@ def format_input(entry):
 
 
 class InstructionDataset(Dataset):
-    def __init__(self, data, tokenizer):
+    def __init__(self, data: list[dict[str, str]], tokenizer: tiktoken.Encoding) -> None:
         self.data = data
         self.encoded_texts = [
             tokenizer.encode(format_input(entry) + f"\n\n### Response:\n{entry['output']}")
             for entry in data
         ]
 
-    def __getitem__(self, index):
+    def __getitem__(self, index: int) -> list[int]:
         return self.encoded_texts[index]
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.data)
 
 
@@ -49,8 +50,8 @@ class InstructionDataset(Dataset):
 # ---------------------------------------------------------------------------
 
 
-def custom_collate_fn(batch, pad_token_id=50256, ignore_index=-100,
-                      allowed_max_length=None, device="cpu"):
+def custom_collate_fn(batch: list[list[int]], pad_token_id: int = 50256, ignore_index: int = -100,
+                      allowed_max_length: int | None = None, device: str | torch.device = "cpu") -> tuple[torch.Tensor, torch.Tensor]:
     """Pad a batch of token id lists and build shifted targets.
 
     For each item:
@@ -110,7 +111,7 @@ BATCHES = [
 
 
 @pytest.fixture
-def tokenizer():
+def tokenizer() -> tiktoken.Encoding:
     return tiktoken.get_encoding("gpt2")
 
 

@@ -15,14 +15,14 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/02_bpe/bpe3.py`.
 # ---------------------------------------------------------------------------
 
 
-def get_pair_counts(ids):
+def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
     counts = {}
     for pair in zip(ids, ids[1:]):
         counts[pair] = counts.get(pair, 0) + 1
     return counts
 
 
-def merge_pair(ids, pair, new_id):
+def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
     out, i = [], 0
     while i < len(ids):
         if i + 1 < len(ids) and (ids[i], ids[i + 1]) == pair:
@@ -39,7 +39,7 @@ def merge_pair(ids, pair, new_id):
 # ---------------------------------------------------------------------------
 
 
-def train_bpe(text, num_merges):
+def train_bpe(text: str, num_merges: int) -> dict[tuple[int, int], int]:
     """Learn `num_merges` merges from `text`.
 
     Args:

@@ -21,7 +21,7 @@ import torch.nn as nn
 
 
 class LoRALayer(nn.Module):
-    def __init__(self, in_dim, out_dim, rank, alpha):
+    def __init__(self, in_dim: int, out_dim: int, rank: int, alpha: float) -> None:
         super().__init__()
         self.A = nn.Parameter(torch.empty(in_dim, rank))
         nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))
@@ -29,7 +29,7 @@ class LoRALayer(nn.Module):
         self.alpha = alpha
         self.rank = rank
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return (self.alpha / self.rank) * (x @ self.A @ self.B)
 
 
@@ -46,11 +46,11 @@ class LinearWithLoRA(nn.Module):
         self.lora: LoRALayer(linear.in_features, linear.out_features, rank, alpha).
     """
 
-    def __init__(self, linear, rank, alpha):
+    def __init__(self, linear: nn.Linear, rank: int, alpha: float) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

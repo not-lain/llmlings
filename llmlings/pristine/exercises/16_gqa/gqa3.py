@@ -20,7 +20,7 @@ from llms_from_scratch.llama3 import apply_rope
 # ---------------------------------------------------------------------------
 
 
-def expand_kv(x, group_size):
+def expand_kv(x: torch.Tensor, group_size: int) -> torch.Tensor:
     return x.repeat_interleave(group_size, dim=1)
 
 
@@ -53,11 +53,13 @@ class GroupedQueryAttention(nn.Module):
     scaled dot-product attention with the mask sliced to [:T, :T].
     """
 
-    def __init__(self, d_in, d_out, num_heads, num_kv_groups, dtype=None):
+    def __init__(
+        self, d_in: int, d_out: int, num_heads: int, num_kv_groups: int, dtype: torch.dtype | None = None
+    ) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x, mask, cos, sin):
+    def forward(self, x: torch.Tensor, mask: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 
@@ -71,7 +73,7 @@ import torch.nn.functional as F
 from llms_from_scratch.llama3 import apply_rope, compute_rope_params
 
 
-def causal_mask(n):
+def causal_mask(n: int) -> torch.Tensor:
     return torch.triu(torch.ones(n, n, dtype=torch.bool), diagonal=1)
 
 

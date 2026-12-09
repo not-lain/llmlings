@@ -16,7 +16,7 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def compute_rope_params(head_dim, theta_base=10_000, context_length=4096):
+def compute_rope_params(head_dim: int, theta_base: float = 10_000, context_length: int = 4096) -> tuple[torch.Tensor, torch.Tensor]:
     """Precompute the RoPE cosine and sine tables.
 
     Args:
@@ -36,7 +36,7 @@ def compute_rope_params(head_dim, theta_base=10_000, context_length=4096):
     raise NotImplementedError("TODO")
 
 
-def apply_rope(x, cos, sin):
+def apply_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
     """Rotate `x` by its position, split-halves style (as in llama3.py).
 
     Args:

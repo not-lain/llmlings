@@ -10,6 +10,8 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/06_gpt_model/gpt2.p
 """
 
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 from llms_from_scratch.ch03 import MultiHeadAttention
@@ -21,23 +23,23 @@ from llms_from_scratch.ch03 import MultiHeadAttention
 
 
 class LayerNorm(nn.Module):
-    def __init__(self, emb_dim):
+    def __init__(self, emb_dim: int) -> None:
         super().__init__()
         self.eps = 1e-5
         self.scale = nn.Parameter(torch.ones(emb_dim))
         self.shift = nn.Parameter(torch.zeros(emb_dim))
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         mean = x.mean(dim=-1, keepdim=True)
         var = x.var(dim=-1, keepdim=True, unbiased=False)
         return self.scale * (x - mean) / torch.sqrt(var + self.eps) + self.shift
 
 
 class GELU(nn.Module):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return 0.5 * x * (1 + torch.tanh(
             (2.0 / torch.pi) ** 0.5 * (x + 0.044715 * torch.pow(x, 3))
         ))
@@ -56,11 +58,11 @@ class FeedForward(nn.Module):
             (so the state dict keys are layers.0.* and layers.2.*).
     """
 
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 
@@ -83,11 +85,11 @@ class TransformerBlock(nn.Module):
     the input that went into the norm.
     """
 
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

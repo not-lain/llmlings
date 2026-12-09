@@ -16,7 +16,7 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def moe_param_counts(emb_dim, hidden_dim, num_experts, num_experts_per_tok):
+def moe_param_counts(emb_dim: int, hidden_dim: int, num_experts: int, num_experts_per_tok: int) -> tuple[int, int]:
     """Parameter counts of one SwiGLU MoE layer (no biases).
 
     Args:

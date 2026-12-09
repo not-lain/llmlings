@@ -17,7 +17,7 @@ from llms_from_scratch.ch03 import MultiHeadAttention
 # ---------------------------------------------------------------------------
 
 
-def generate_text_simple(model, idx, max_new_tokens, context_size):
+def generate_text_simple(model: nn.Module, idx: torch.Tensor, max_new_tokens: int, context_size: int) -> torch.Tensor:
     """Append `max_new_tokens` greedily chosen tokens to `idx`.
 
     Args:

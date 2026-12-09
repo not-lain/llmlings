@@ -19,7 +19,8 @@ from llms_from_scratch.ch05 import calc_loss_batch
 # ---------------------------------------------------------------------------
 
 
-def lr_at(step, warmup_steps, total_steps, peak_lr, initial_lr=3e-5, min_lr=1e-6):
+def lr_at(step: int, warmup_steps: int, total_steps: int, peak_lr: float, initial_lr: float = 3e-5,
+          min_lr: float = 1e-6) -> float:
     """Return the learning rate for `step` (counting from 0).
 
     During warmup (step < warmup_steps) the rate climbs in a straight line from
@@ -37,8 +38,9 @@ def lr_at(step, warmup_steps, total_steps, peak_lr, initial_lr=3e-5, min_lr=1e-6
 # ---------------------------------------------------------------------------
 
 
-def train_steps(model, optimizer, input_batch, target_batch, total_steps, warmup_steps,
-                initial_lr=3e-5, min_lr=1e-6, max_norm=1.0):
+def train_steps(model: torch.nn.Module, optimizer: torch.optim.Optimizer, input_batch: torch.Tensor,
+                target_batch: torch.Tensor, total_steps: int, warmup_steps: int, initial_lr: float = 3e-5,
+                min_lr: float = 1e-6, max_norm: float = 1.0) -> tuple[list[float], list[float]]:
     """Train on the same batch for `total_steps` steps.
 
     Read peak_lr from optimizer.param_groups[0]["lr"] once, before the loop.
@@ -62,7 +64,8 @@ def train_steps(model, optimizer, input_batch, target_batch, total_steps, warmup
 # ---------------------------------------------------------------------------
 
 
-def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=None):
+def generate(model: torch.nn.Module, idx: torch.Tensor, max_new_tokens: int, context_size: int,
+             temperature: float = 0.0, top_k: int | None = None) -> torch.Tensor:
     """Append `max_new_tokens` tokens to idx (shape (batch, num_tokens)) and return it.
 
     Each step: crop idx to the last context_size tokens, run the model under
@@ -94,12 +97,12 @@ CFG = {"vocab_size": 50, "context_length": 8, "emb_dim": 16, "n_heads": 2,
        "n_layers": 1, "drop_rate": 0.0, "qkv_bias": False}
 
 
-def make_gpt(seed=123):
+def make_gpt(seed: int = 123) -> GPTModel:
     torch.manual_seed(seed)
     return GPTModel(CFG)
 
 
-def make_batch():
+def make_batch() -> tuple[torch.Tensor, torch.Tensor]:
     torch.manual_seed(0)
     tokens = torch.randint(0, CFG["vocab_size"], (2, CFG["context_length"] + 1))
     return tokens[:, :-1], tokens[:, 1:]
@@ -129,7 +132,7 @@ def test_train_steps_reduce_loss():
     assert losses[-1] < losses[0] - 1.0
 
 
-def param_change(model, before):
+def param_change(model: torch.nn.Module, before: dict[str, torch.Tensor]) -> float:
     return torch.sqrt(sum(((p.detach() - before[n]) ** 2).sum()
                           for n, p in model.named_parameters())).item()
 
