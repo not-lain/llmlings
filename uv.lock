@@ -1312,7 +1312,7 @@ sdist = { url = "https://files.pythonhosted.org/packages/6e/5c/ca35e19a4f142adff
 
 [[package]]
 name = "llmlings"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 
 [package.dev-dependencies]
