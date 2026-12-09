@@ -20,22 +20,22 @@ from torch.utils.data import DataLoader, Dataset
 # ---------------------------------------------------------------------------
 
 
-def sliding_windows(token_ids, max_length, stride):
+def sliding_windows(token_ids: list[int], max_length: int, stride: int) -> list[tuple[list[int], list[int]]]:
     return [(token_ids[i:i + max_length], token_ids[i + 1:i + max_length + 1])
             for i in range(0, len(token_ids) - max_length, stride)]
 
 
 class GPTDatasetV1(Dataset):
-    def __init__(self, txt, tokenizer, max_length, stride):
+    def __init__(self, txt: str, tokenizer: tiktoken.Encoding, max_length: int, stride: int) -> None:
         token_ids = tokenizer.encode(txt, allowed_special={"<|endoftext|>"})
         windows = sliding_windows(token_ids, max_length, stride)
         self.input_ids = [torch.tensor(x) for x, _ in windows]
         self.target_ids = [torch.tensor(y) for _, y in windows]
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.input_ids)
 
-    def __getitem__(self, idx):
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
         return self.input_ids[idx], self.target_ids[idx]
 
 
@@ -44,8 +44,8 @@ class GPTDatasetV1(Dataset):
 # ---------------------------------------------------------------------------
 
 
-def create_dataloader_v1(txt, batch_size=4, max_length=256, stride=128,
-                         shuffle=True, drop_last=True, num_workers=0):
+def create_dataloader_v1(txt: str, batch_size: int = 4, max_length: int = 256, stride: int = 128,
+                         shuffle: bool = True, drop_last: bool = True, num_workers: int = 0) -> DataLoader:
     """Build a DataLoader over GPTDatasetV1 using the GPT-2 tokenizer.
 
     Returns:

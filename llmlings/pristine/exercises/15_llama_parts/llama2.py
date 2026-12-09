@@ -23,7 +23,7 @@ class SiLU(nn.Module):
     against it.
     """
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

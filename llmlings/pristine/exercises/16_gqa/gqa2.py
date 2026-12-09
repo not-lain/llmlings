@@ -17,7 +17,7 @@ from llms_from_scratch.llama3 import apply_rope
 # ---------------------------------------------------------------------------
 
 
-def expand_kv(x, group_size):
+def expand_kv(x: torch.Tensor, group_size: int) -> torch.Tensor:
     """Repeat each key/value head `group_size` times along the head dim.
 
     Args:

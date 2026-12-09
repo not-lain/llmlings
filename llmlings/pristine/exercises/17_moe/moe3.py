@@ -10,6 +10,8 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/17_moe/moe3.py`.
 """
 
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 
@@ -19,7 +21,7 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def route(scores, k):
+def route(scores: torch.Tensor, k: int) -> tuple[torch.Tensor, torch.Tensor]:
     topk_scores, topk_indices = torch.topk(scores, k, dim=-1)
     return torch.softmax(topk_scores, dim=-1), topk_indices
 
@@ -55,11 +57,11 @@ class MoEFeedForward(nn.Module):
     means unselected experts get no gradient.
     """
 
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 
@@ -77,7 +79,7 @@ CFG = {"emb_dim": 8, "hidden_dim": 16, "num_experts": 4, "num_experts_per_tok": 
 # Reference implementation copied from LLMs-from-scratch (Apache License 2.0, Sebastian Raschka):
 # https://github.com/rasbt/LLMs-from-scratch/blob/main/ch04/07_moe/gpt_with_kv_moe.py
 class RefMoEFeedForward(nn.Module):
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         self.num_experts_per_tok = cfg["num_experts_per_tok"]
         self.num_experts = cfg["num_experts"]
@@ -103,7 +105,7 @@ class RefMoEFeedForward(nn.Module):
             ]
         )
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         # x: (batch, seq_len, emb_dim)
         scores = self.gate(x)  # (b, seq_len, num_experts)
         topk_scores, topk_indices = torch.topk(scores, self.num_experts_per_tok, dim=-1)

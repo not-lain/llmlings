@@ -18,11 +18,11 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def softmax_with_temperature(logits, temperature):
+def softmax_with_temperature(logits: torch.Tensor, temperature: float) -> torch.Tensor:
     return torch.softmax(logits / temperature, dim=-1)
 
 
-def top_k_filter(logits, top_k):
+def top_k_filter(logits: torch.Tensor, top_k: int) -> torch.Tensor:
     top_logits, _ = torch.topk(logits, top_k)
     threshold = top_logits[:, -1:]
     return torch.where(logits < threshold, torch.tensor(float("-inf"), device=logits.device), logits)
@@ -33,7 +33,7 @@ def top_k_filter(logits, top_k):
 # ---------------------------------------------------------------------------
 
 
-def generate(model, idx, max_new_tokens, context_size, temperature=0.0, top_k=None, eos_id=None):
+def generate(model: torch.nn.Module, idx: torch.Tensor, max_new_tokens: int, context_size: int, temperature: float = 0.0, top_k: int | None = None, eos_id: int | None = None) -> torch.Tensor:
     """Generate up to `max_new_tokens` tokens, like the book's generate().
 
     Each step:
@@ -80,16 +80,16 @@ CFG = {"vocab_size": 50, "context_length": 8, "emb_dim": 16, "n_heads": 2,
 class FixedLogits(torch.nn.Module):
     """Returns the same next-token logits at every position."""
 
-    def __init__(self, logits):
+    def __init__(self, logits: torch.Tensor) -> None:
         super().__init__()
         self.logits = torch.as_tensor(logits, dtype=torch.float)
 
-    def forward(self, idx):
+    def forward(self, idx: torch.Tensor) -> torch.Tensor:
         return self.logits.expand(idx.shape[0], idx.shape[1], -1).clone()
 
 
 @pytest.fixture
-def model():
+def model() -> GPTModel:
     torch.manual_seed(0)
     return GPTModel(CFG).eval()
 

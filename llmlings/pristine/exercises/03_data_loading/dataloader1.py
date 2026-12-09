@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader, Dataset
 # ---------------------------------------------------------------------------
 
 
-def gpt2_encode(text):
+def gpt2_encode(text: str) -> list[int]:
     """Encode `text` with the GPT-2 BPE tokenizer.
 
     Args:
@@ -41,7 +41,7 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def gpt2():
+def gpt2() -> tiktoken.Encoding:
     return tiktoken.get_encoding("gpt2")
 
 

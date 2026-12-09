@@ -32,11 +32,11 @@ class LoRALayer(nn.Module):
     training and the wrapped model behaves exactly like the original.
     """
 
-    def __init__(self, in_dim, out_dim, rank, alpha):
+    def __init__(self, in_dim: int, out_dim: int, rank: int, alpha: float) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

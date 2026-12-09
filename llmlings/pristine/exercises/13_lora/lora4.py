@@ -21,7 +21,7 @@ import torch.nn as nn
 
 
 class LoRALayer(nn.Module):
-    def __init__(self, in_dim, out_dim, rank, alpha):
+    def __init__(self, in_dim: int, out_dim: int, rank: int, alpha: float) -> None:
         super().__init__()
         self.A = nn.Parameter(torch.empty(in_dim, rank))
         nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))
@@ -29,21 +29,21 @@ class LoRALayer(nn.Module):
         self.alpha = alpha
         self.rank = rank
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return (self.alpha / self.rank) * (x @ self.A @ self.B)
 
 
 class LinearWithLoRA(nn.Module):
-    def __init__(self, linear, rank, alpha):
+    def __init__(self, linear: nn.Linear, rank: int, alpha: float) -> None:
         super().__init__()
         self.linear = linear
         self.lora = LoRALayer(linear.in_features, linear.out_features, rank, alpha)
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.linear(x) + self.lora(x)
 
 
-def replace_linear_with_lora(model, rank, alpha):
+def replace_linear_with_lora(model: nn.Module, rank: int, alpha: float) -> None:
     for name, module in model.named_children():
         if isinstance(module, nn.Linear):
             setattr(model, name, LinearWithLoRA(module, rank, alpha))
@@ -56,12 +56,12 @@ def replace_linear_with_lora(model, rank, alpha):
 # ---------------------------------------------------------------------------
 
 
-def count_trainable_params(model):
+def count_trainable_params(model: nn.Module) -> int:
     """Return the number of parameter elements with requires_grad=True."""
     raise NotImplementedError("TODO")
 
 
-def add_lora(model, rank, alpha):
+def add_lora(model: nn.Module, rank: int, alpha: float) -> nn.Module:
     """Freeze all existing parameters of `model`, then add LoRA adapters.
 
     After this, only the LoRA A and B matrices are trainable.
@@ -94,7 +94,7 @@ CFG = {"vocab_size": 60, "context_length": 8, "emb_dim": 12, "n_heads": 3,
        "n_layers": 2, "drop_rate": 0.0, "qkv_bias": True}
 
 
-def make_gpt(seed=0):
+def make_gpt(seed: int = 0) -> GPTModel:
     torch.manual_seed(seed)
     return GPTModel(CFG).eval()
 

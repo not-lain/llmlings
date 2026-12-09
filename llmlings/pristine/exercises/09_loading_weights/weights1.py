@@ -16,7 +16,7 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def assign(left, right):
+def assign(left: torch.Tensor, right: np.ndarray) -> torch.nn.Parameter:
     """Return `right` as a new torch.nn.Parameter, after checking its shape.
 
     Args:

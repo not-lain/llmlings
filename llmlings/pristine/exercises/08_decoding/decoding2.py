@@ -15,7 +15,7 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def top_k_filter(logits, top_k):
+def top_k_filter(logits: torch.Tensor, top_k: int) -> torch.Tensor:
     """Keep the `top_k` largest logits per row and set the rest to -inf.
 
     Args:

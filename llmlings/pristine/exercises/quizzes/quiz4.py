@@ -13,6 +13,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/quizzes/quiz4.py`.
 
 import torch
 import torch.nn as nn
+from torch.utils.data import DataLoader
 
 
 # ---------------------------------------------------------------------------
@@ -28,7 +29,7 @@ from llms_from_scratch.appendix_e import LinearWithLoRA, replace_linear_with_lor
 # ---------------------------------------------------------------------------
 
 
-def build_lora_classifier(model, num_classes, rank, alpha):
+def build_lora_classifier(model: nn.Module, num_classes: int, rank: int, alpha: float) -> nn.Module:
     """Turn a GPTModel into a classifier that trains only LoRA weights and a new head.
 
     Do it in place and return the model. When you are done:
@@ -52,7 +53,8 @@ def build_lora_classifier(model, num_classes, rank, alpha):
 # ---------------------------------------------------------------------------
 
 
-def classifier_train_step(model, optimizer, input_batch, target_batch):
+def classifier_train_step(model: nn.Module, optimizer: torch.optim.Optimizer, input_batch: torch.Tensor,
+                          target_batch: torch.Tensor) -> float:
     """Run one optimizer step and return the loss as a Python float.
 
     input_batch: (batch, num_tokens) token ids. target_batch: (batch,) class ids.
@@ -70,7 +72,8 @@ def classifier_train_step(model, optimizer, input_batch, target_batch):
 # ---------------------------------------------------------------------------
 
 
-def calc_accuracy_loader(data_loader, model, device, num_batches=None):
+def calc_accuracy_loader(data_loader: DataLoader, model: nn.Module, device: torch.device | str,
+                         num_batches: int | None = None) -> float:
     """Return the fraction of examples whose last-token argmax equals the label.
 
     Use at most num_batches batches (all of them when None, and never more than
@@ -98,19 +101,19 @@ CFG = {"vocab_size": 20, "context_length": 8, "emb_dim": 16, "n_heads": 2,
        "n_layers": 2, "drop_rate": 0.0, "qkv_bias": True}
 
 
-def make_gpt(seed=0):
+def make_gpt(seed: int = 0) -> GPTModel:
     torch.manual_seed(seed)
     return GPTModel(CFG)
 
 
-def make_data(n=32, seed=1):
+def make_data(n: int = 32, seed: int = 1) -> tuple[torch.Tensor, torch.Tensor]:
     """Label is 1 when the last token id is 10 or more, else 0."""
     g = torch.Generator().manual_seed(seed)
     x = torch.randint(0, CFG["vocab_size"], (n, 6), generator=g)
     return x, (x[:, -1] >= 10).long()
 
 
-def make_classifier(seed=0):
+def make_classifier(seed: int = 0) -> nn.Module:
     model = build_lora_classifier(make_gpt(seed), num_classes=2, rank=4, alpha=8)
     torch.manual_seed(seed + 1)
     return model

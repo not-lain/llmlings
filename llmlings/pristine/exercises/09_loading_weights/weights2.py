@@ -16,7 +16,7 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def split_qkv(c_attn):
+def split_qkv(c_attn: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Split a fused c_attn weight or bias into (q, k, v) along the last axis.
 
     Args:

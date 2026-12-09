@@ -11,6 +11,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/01_tokenization/tok
 
 
 import re
+from collections.abc import Sequence
 
 
 # The book's split pattern: punctuation, double dashes, and whitespace are
@@ -23,7 +24,7 @@ SPLIT_PATTERN = r'([,.:;?_!"()\']|--|\s)'
 # ---------------------------------------------------------------------------
 
 
-def split_text(text):
+def split_text(text: str) -> list[str]:
     return [item.strip() for item in re.split(SPLIT_PATTERN, text) if item.strip()]
 
 
@@ -32,7 +33,7 @@ def split_text(text):
 # ---------------------------------------------------------------------------
 
 
-def build_vocab(text, special_tokens=()):
+def build_vocab(text: str, special_tokens: Sequence[str] = ()) -> dict[str, int]:
     """Map every unique token of `text` to an integer id.
 
     Args:

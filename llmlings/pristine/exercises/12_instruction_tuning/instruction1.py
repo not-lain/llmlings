@@ -16,7 +16,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def format_input(entry):
+def format_input(entry: dict[str, str]) -> str:
     """Format the instruction (and optional input) of an entry as an Alpaca prompt.
 
     Args:

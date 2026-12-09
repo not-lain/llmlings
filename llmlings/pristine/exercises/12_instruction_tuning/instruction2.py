@@ -12,6 +12,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/12_instruction_tuni
 
 import torch
 from torch.utils.data import Dataset
+import tiktoken
 
 
 # ---------------------------------------------------------------------------
@@ -19,7 +20,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def format_input(entry):
+def format_input(entry: dict[str, str]) -> str:
     instruction_text = (
         "Below is an instruction that describes a task. "
         "Write a response that appropriately completes the request."
@@ -51,13 +52,13 @@ class InstructionDataset(Dataset):
     padding happens later in the collate function.
     """
 
-    def __init__(self, data, tokenizer):
+    def __init__(self, data: list[dict[str, str]], tokenizer: tiktoken.Encoding) -> None:
         raise NotImplementedError("TODO")
 
-    def __getitem__(self, index):
+    def __getitem__(self, index: int) -> list[int]:
         raise NotImplementedError("TODO")
 
-    def __len__(self):
+    def __len__(self) -> int:
         raise NotImplementedError("TODO")
 
 
@@ -85,7 +86,7 @@ ENTRIES = [
 
 
 @pytest.fixture
-def tokenizer():
+def tokenizer() -> tiktoken.Encoding:
     return tiktoken.get_encoding("gpt2")
 
 

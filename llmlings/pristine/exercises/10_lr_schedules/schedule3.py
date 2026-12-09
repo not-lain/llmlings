@@ -12,6 +12,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/10_lr_schedules/sch
 
 import math
 import torch
+from torch.utils.data import DataLoader
 from llms_from_scratch.ch05 import calc_loss_batch
 
 
@@ -20,14 +21,14 @@ from llms_from_scratch.ch05 import calc_loss_batch
 # ---------------------------------------------------------------------------
 
 
-def lr_at(step, warmup_steps, total_steps, peak_lr, initial_lr=3e-5, min_lr=1e-6):
+def lr_at(step: int, warmup_steps: int, total_steps: int, peak_lr: float, initial_lr: float = 3e-5, min_lr: float = 1e-6) -> float:
     if step < warmup_steps:
         return initial_lr + step * (peak_lr - initial_lr) / warmup_steps
     progress = (step - warmup_steps) / (total_steps - warmup_steps)
     return min_lr + (peak_lr - min_lr) * 0.5 * (1 + math.cos(math.pi * progress))
 
 
-def train_step(model, optimizer, input_batch, target_batch, lr, clip_grad, max_norm=1.0):
+def train_step(model: torch.nn.Module, optimizer: torch.optim.Optimizer, input_batch: torch.Tensor, target_batch: torch.Tensor, lr: float, clip_grad: bool, max_norm: float = 1.0) -> float:
     optimizer.zero_grad()
     for group in optimizer.param_groups:
         group["lr"] = lr
@@ -45,8 +46,8 @@ def train_step(model, optimizer, input_batch, target_batch, lr, clip_grad, max_n
 # ---------------------------------------------------------------------------
 
 
-def train_with_schedule(model, train_loader, optimizer, n_epochs, warmup_steps,
-                        initial_lr=3e-5, min_lr=1e-6, max_norm=1.0):
+def train_with_schedule(model: torch.nn.Module, train_loader: DataLoader, optimizer: torch.optim.Optimizer, n_epochs: int, warmup_steps: int,
+                        initial_lr: float = 3e-5, min_lr: float = 1e-6, max_norm: float = 1.0) -> tuple[list[float], list[float]]:
     """Train like appendix_d.train_model, without evaluation or text sampling.
 
     peak_lr is the lr the optimizer was created with (optimizer.param_groups[0]["lr"]),
@@ -81,7 +82,7 @@ CFG = {"vocab_size": 50257, "context_length": 16, "emb_dim": 16, "n_heads": 2,
 
 
 @pytest.fixture
-def model():
+def model() -> GPTModel:
     torch.manual_seed(123)
     return GPTModel(CFG)
 

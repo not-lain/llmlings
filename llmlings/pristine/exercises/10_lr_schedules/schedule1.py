@@ -17,7 +17,7 @@ from llms_from_scratch.ch05 import calc_loss_batch
 # ---------------------------------------------------------------------------
 
 
-def lr_at(step, warmup_steps, total_steps, peak_lr, initial_lr=3e-5, min_lr=1e-6):
+def lr_at(step: int, warmup_steps: int, total_steps: int, peak_lr: float, initial_lr: float = 3e-5, min_lr: float = 1e-6) -> float:
     """Learning rate at a 0-based global `step`.
 
     Warmup (step < warmup_steps): linear from initial_lr, increasing by

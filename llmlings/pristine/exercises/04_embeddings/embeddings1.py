@@ -16,7 +16,7 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def one_hot_embed(token_ids, weight):
+def one_hot_embed(token_ids: torch.Tensor, weight: torch.Tensor) -> torch.Tensor:
     """Embed `token_ids` using only one-hot encoding and a matmul (no indexing).
 
     Args:

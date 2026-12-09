@@ -36,11 +36,11 @@ class MultiHeadAttention(nn.Module):
     transpose back, .reshape(b, num_tokens, d_out) and apply out_proj.
     """
 
-    def __init__(self, d_in, d_out, context_length, dropout, num_heads, qkv_bias=False):
+    def __init__(self, d_in: int, d_out: int, context_length: int, dropout: float, num_heads: int, qkv_bias: bool = False) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

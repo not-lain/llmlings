@@ -12,6 +12,8 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/quizzes/quiz5.py`.
 """
 
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 from llms_from_scratch.llama3 import FeedForward, GroupedQueryAttention
@@ -22,13 +24,13 @@ from llms_from_scratch.llama3 import FeedForward, GroupedQueryAttention
 # ---------------------------------------------------------------------------
 
 
-def route(scores, k):
+def route(scores: torch.Tensor, k: int) -> tuple[torch.Tensor, torch.Tensor]:
     topk_scores, topk_indices = torch.topk(scores, k, dim=-1)
     return torch.softmax(topk_scores, dim=-1), topk_indices
 
 
 class MoEFeedForward(nn.Module):
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         self.num_experts = cfg["num_experts"]
         self.num_experts_per_tok = cfg["num_experts_per_tok"]
@@ -43,7 +45,7 @@ class MoEFeedForward(nn.Module):
         self.fc3 = nn.ModuleList(
             [nn.Linear(hidden_dim, self.emb_dim, bias=False) for _ in range(self.num_experts)])
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         b, T, _ = x.shape
         x_flat = x.reshape(b * T, self.emb_dim)
         probs, indices = route(self.gate(x_flat), self.num_experts_per_tok)  # (N, k)
@@ -87,11 +89,11 @@ class LlamaBlock(nn.Module):
     input back; then normalize, feed forward, add back. There is no dropout.
     """
 
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x, mask, cos, sin):
+    def forward(self, x: torch.Tensor, mask: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 
@@ -100,7 +102,7 @@ class LlamaBlock(nn.Module):
 # ---------------------------------------------------------------------------
 
 
-def kv_cache_bytes(cfg, batch_size, seq_len, bytes_per_elem):
+def kv_cache_bytes(cfg: dict[str, Any], batch_size: int, seq_len: int, bytes_per_elem: int) -> int:
     """Return how many bytes the KV cache needs for seq_len tokens.
 
     cfg has "emb_dim", "n_heads", "n_kv_groups" and "n_layers". Each layer
@@ -118,7 +120,7 @@ def kv_cache_bytes(cfg, batch_size, seq_len, bytes_per_elem):
 # ---------------------------------------------------------------------------
 
 
-def upcycle_to_moe(ff, num_experts, num_experts_per_tok):
+def upcycle_to_moe(ff: FeedForward, num_experts: int, num_experts_per_tok: int) -> MoEFeedForward:
     """Build a MoEFeedForward where every expert starts as a copy of `ff`.
 
     ff is a llama3.FeedForward (fc1, fc2: emb_dim -> hidden_dim, fc3: back).
@@ -152,11 +154,11 @@ CFG = {"vocab_size": 50, "context_length": 16, "emb_dim": 16, "n_heads": 4,
 LLAMA3_8B = {"emb_dim": 4096, "n_heads": 32, "n_kv_groups": 8, "n_layers": 32}
 
 
-def causal_mask(n):
+def causal_mask(n: int) -> torch.Tensor:
     return torch.triu(torch.ones(n, n, dtype=torch.bool), diagonal=1)
 
 
-def rope():
+def rope() -> tuple[torch.Tensor, torch.Tensor]:
     return compute_rope_params(head_dim=CFG["emb_dim"] // CFG["n_heads"],
                                context_length=CFG["context_length"])
 

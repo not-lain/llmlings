@@ -15,7 +15,7 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def softmax_with_temperature(logits, temperature):
+def softmax_with_temperature(logits: torch.Tensor, temperature: float) -> torch.Tensor:
     """Return softmax(logits / temperature) over the last dimension.
 
     Args:

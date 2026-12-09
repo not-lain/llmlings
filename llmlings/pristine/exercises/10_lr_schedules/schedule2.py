@@ -17,7 +17,7 @@ from llms_from_scratch.ch05 import calc_loss_batch
 # ---------------------------------------------------------------------------
 
 
-def train_step(model, optimizer, input_batch, target_batch, lr, clip_grad, max_norm=1.0):
+def train_step(model: torch.nn.Module, optimizer: torch.optim.Optimizer, input_batch: torch.Tensor, target_batch: torch.Tensor, lr: float, clip_grad: bool, max_norm: float = 1.0) -> float:
     """Run one training step and return the loss as a Python float.
 
     In this order:
@@ -51,16 +51,16 @@ CFG = {"vocab_size": 50257, "context_length": 16, "emb_dim": 16, "n_heads": 2,
 
 
 @pytest.fixture
-def model():
+def model() -> GPTModel:
     torch.manual_seed(123)
     return GPTModel(CFG)
 
 
-def grad_norm(model):
+def grad_norm(model: torch.nn.Module) -> float:
     return torch.norm(torch.stack([p.grad.norm() for p in model.parameters() if p.grad is not None])).item()
 
 
-def make_big_grad_batch(model):
+def make_big_grad_batch(model: GPTModel) -> tuple[torch.Tensor, torch.Tensor]:
     torch.manual_seed(0)
     with torch.no_grad():
         model.out_head.weight.mul_(100)

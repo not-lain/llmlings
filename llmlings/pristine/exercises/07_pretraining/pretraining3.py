@@ -16,7 +16,7 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def perplexity(loss):
+def perplexity(loss: float | torch.Tensor) -> float:
     """Return exp(loss) as a Python float.
 
     Args:

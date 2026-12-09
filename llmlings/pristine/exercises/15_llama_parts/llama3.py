@@ -10,6 +10,8 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/15_llama_parts/llam
 """
 
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 
@@ -20,7 +22,7 @@ import torch.nn as nn
 
 
 class SiLU(nn.Module):
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         return x * torch.sigmoid(x)
 
 
@@ -46,11 +48,11 @@ class FeedForward(nn.Module):
     dtype=None.
     """
 
-    def __init__(self, cfg):
+    def __init__(self, cfg: dict[str, Any]) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

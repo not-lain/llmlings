@@ -17,7 +17,15 @@ from llms_from_scratch.llama3 import apply_rope
 # ---------------------------------------------------------------------------
 
 
-def kv_cache_bytes(batch, context_length, emb_dim, n_heads, n_kv_heads, n_layers, bytes_per_elem):
+def kv_cache_bytes(
+    batch: int,
+    context_length: int,
+    emb_dim: int,
+    n_heads: int,
+    n_kv_heads: int,
+    n_layers: int,
+    bytes_per_elem: int,
+) -> int:
     """Total KV cache size in bytes across all layers.
 
     Args:

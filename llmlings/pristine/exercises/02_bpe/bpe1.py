@@ -12,7 +12,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/02_bpe/bpe1.py`.
 # ---------------------------------------------------------------------------
 
 
-def get_pair_counts(ids):
+def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
     """Count how often each adjacent pair of ids occurs.
 
     Args:

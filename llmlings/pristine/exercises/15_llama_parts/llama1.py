@@ -30,11 +30,11 @@ class RMSNorm(nn.Module):
     .to(x.dtype) so bfloat16 inputs stay accurate.
     """
 
-    def __init__(self, emb_dim, eps=1e-5):
+    def __init__(self, emb_dim: int, eps: float = 1e-5) -> None:
         super().__init__()
         raise NotImplementedError("TODO")
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         raise NotImplementedError("TODO")
 
 

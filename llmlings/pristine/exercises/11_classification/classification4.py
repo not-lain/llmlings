@@ -10,7 +10,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/11_classification/c
 import torch
 import torch.nn as nn
 import pandas as pd
-from torch.utils.data import Dataset
+from torch.utils.data import DataLoader, Dataset
 
 
 # ---------------------------------------------------------------------------
@@ -18,7 +18,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def calc_loss_batch(input_batch, target_batch, model, device):
+def calc_loss_batch(input_batch: torch.Tensor, target_batch: torch.Tensor, model: nn.Module, device: str | torch.device) -> torch.Tensor:
     """Cross-entropy loss using only the logits of the last token.
 
     Args:
@@ -36,7 +36,7 @@ def calc_loss_batch(input_batch, target_batch, model, device):
     raise NotImplementedError("TODO")
 
 
-def calc_accuracy_loader(data_loader, model, device, num_batches=None):
+def calc_accuracy_loader(data_loader: DataLoader, model: nn.Module, device: str | torch.device, num_batches: int | None = None) -> float:
     """Fraction of correctly classified examples in `data_loader`.
 
     Args:
@@ -70,7 +70,7 @@ CFG = {"vocab_size": 50257, "context_length": 16, "emb_dim": 8, "n_heads": 2,
        "n_layers": 2, "drop_rate": 0.0, "qkv_bias": False}
 
 
-def make_classifier(seed=0):
+def make_classifier(seed: int = 0) -> GPTModel:
     torch.manual_seed(seed)
     model = GPTModel(CFG)
     model.out_head = torch.nn.Linear(CFG["emb_dim"], 2)

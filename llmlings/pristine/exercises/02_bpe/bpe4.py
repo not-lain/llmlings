@@ -15,14 +15,14 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/02_bpe/bpe4.py`.
 # ---------------------------------------------------------------------------
 
 
-def get_pair_counts(ids):
+def get_pair_counts(ids: list[int]) -> dict[tuple[int, int], int]:
     counts = {}
     for pair in zip(ids, ids[1:]):
         counts[pair] = counts.get(pair, 0) + 1
     return counts
 
 
-def merge_pair(ids, pair, new_id):
+def merge_pair(ids: list[int], pair: tuple[int, int], new_id: int) -> list[int]:
     out, i = [], 0
     while i < len(ids):
         if i + 1 < len(ids) and (ids[i], ids[i + 1]) == pair:
@@ -34,7 +34,7 @@ def merge_pair(ids, pair, new_id):
     return out
 
 
-def train_bpe(text, num_merges):
+def train_bpe(text: str, num_merges: int) -> dict[tuple[int, int], int]:
     ids = list(text.encode("utf-8"))
     merges = {}
     for i in range(num_merges):
@@ -69,13 +69,13 @@ class BPETokenizer:
     can use ids created by earlier merges.
     """
 
-    def __init__(self, text, num_merges):
+    def __init__(self, text: str, num_merges: int) -> None:
         raise NotImplementedError("TODO")
 
-    def encode(self, text):
+    def encode(self, text: str) -> list[int]:
         raise NotImplementedError("TODO")
 
-    def decode(self, ids):
+    def decode(self, ids: list[int]) -> str:
         raise NotImplementedError("TODO")
 
 

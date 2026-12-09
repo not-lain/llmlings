@@ -9,6 +9,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/07_pretraining/pret
 
 import math
 import torch
+from torch.utils.data import DataLoader
 
 
 # ---------------------------------------------------------------------------
@@ -16,7 +17,7 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def calc_loss_batch(input_batch, target_batch, model, device):
+def calc_loss_batch(input_batch: torch.Tensor, target_batch: torch.Tensor, model: torch.nn.Module, device: str | torch.device) -> torch.Tensor:
     """Mean next-token cross-entropy loss of one batch.
 
     Args:
@@ -51,7 +52,7 @@ CFG = {"vocab_size": 50257, "context_length": 16, "emb_dim": 32, "n_heads": 2,
 
 
 @pytest.fixture
-def loaders(verdict_text):
+def loaders(verdict_text: str) -> tuple[DataLoader, DataLoader]:
     text = verdict_text[:3000]
     split = int(0.9 * len(text))
     kwargs = dict(batch_size=4, max_length=16, stride=16, shuffle=False, drop_last=True)
@@ -60,7 +61,7 @@ def loaders(verdict_text):
 
 
 @pytest.fixture
-def model():
+def model() -> GPTModel:
     torch.manual_seed(123)
     return GPTModel(CFG)
 

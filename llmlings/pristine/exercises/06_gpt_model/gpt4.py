@@ -7,6 +7,8 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/06_gpt_model/gpt4.p
 """
 
 
+from typing import Any
+
 import torch
 import torch.nn as nn
 from llms_from_scratch.ch03 import MultiHeadAttention
@@ -17,7 +19,7 @@ from llms_from_scratch.ch03 import MultiHeadAttention
 # ---------------------------------------------------------------------------
 
 
-def count_parameters(cfg, weight_tying=False):
+def count_parameters(cfg: dict[str, Any], weight_tying: bool = False) -> int:
     """Return the number of trainable parameters of GPTModel(cfg), without building it.
 
     Args:

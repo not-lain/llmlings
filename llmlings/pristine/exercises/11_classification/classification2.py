@@ -10,6 +10,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/11_classification/c
 import torch
 import torch.nn as nn
 import pandas as pd
+import tiktoken
 from torch.utils.data import Dataset
 
 
@@ -40,13 +41,13 @@ class SpamDataset(Dataset):
     Hint: pad by appending [pad_token_id] * (self.max_length - len(ids)).
     """
 
-    def __init__(self, data, tokenizer, max_length=None, pad_token_id=50256):
+    def __init__(self, data: pd.DataFrame, tokenizer: tiktoken.Encoding, max_length: int | None = None, pad_token_id: int = 50256) -> None:
         raise NotImplementedError("TODO")
 
-    def __getitem__(self, index):
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, torch.Tensor]:
         raise NotImplementedError("TODO")
 
-    def __len__(self):
+    def __len__(self) -> int:
         raise NotImplementedError("TODO")
 
 
@@ -73,7 +74,7 @@ TEXTS = [
 
 
 @pytest.fixture
-def tokenizer():
+def tokenizer() -> tiktoken.Encoding:
     return tiktoken.get_encoding("gpt2")
 
 

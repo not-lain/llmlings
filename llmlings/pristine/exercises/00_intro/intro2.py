@@ -20,7 +20,7 @@ import torch.nn.functional as F
 # ---------------------------------------------------------------------------
 
 
-def reshape_and_transpose(x, rows, cols):
+def reshape_and_transpose(x: torch.Tensor, rows: int, cols: int) -> torch.Tensor:
     """Reshape `x` into a (rows, cols) matrix, then return its transpose.
 
     x is any tensor with rows * cols elements, for example torch.arange(6).
@@ -41,7 +41,7 @@ def reshape_and_transpose(x, rows, cols):
 # ---------------------------------------------------------------------------
 
 
-def linear_forward(x, weight, bias):
+def linear_forward(x: torch.Tensor, weight: torch.Tensor, bias: torch.Tensor) -> torch.Tensor:
     """Compute what nn.Linear does: x times the transposed weight, plus bias.
 
     Shapes:
@@ -61,7 +61,7 @@ def linear_forward(x, weight, bias):
 # ---------------------------------------------------------------------------
 
 
-def logistic_loss_grads(x1, w1, b, y):
+def logistic_loss_grads(x1: float, w1: float, b: float, y: float) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """The tiny logistic regression from section A.4, with its gradients.
 
     x1, w1, b and y are plain Python floats. Compute:

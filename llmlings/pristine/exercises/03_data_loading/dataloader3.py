@@ -20,7 +20,7 @@ from torch.utils.data import DataLoader, Dataset
 # ---------------------------------------------------------------------------
 
 
-def sliding_windows(token_ids, max_length, stride):
+def sliding_windows(token_ids: list[int], max_length: int, stride: int) -> list[tuple[list[int], list[int]]]:
     return [(token_ids[i:i + max_length], token_ids[i + 1:i + max_length + 1])
             for i in range(0, len(token_ids) - max_length, stride)]
 
@@ -44,13 +44,13 @@ class GPTDatasetV1(Dataset):
     Hint: reuse sliding_windows and wrap each chunk in torch.tensor.
     """
 
-    def __init__(self, txt, tokenizer, max_length, stride):
+    def __init__(self, txt: str, tokenizer: tiktoken.Encoding, max_length: int, stride: int) -> None:
         raise NotImplementedError("TODO")
 
-    def __len__(self):
+    def __len__(self) -> int:
         raise NotImplementedError("TODO")
 
-    def __getitem__(self, idx):
+    def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
         raise NotImplementedError("TODO")
 
 
@@ -63,7 +63,7 @@ import pytest
 
 
 @pytest.fixture(scope="module")
-def gpt2():
+def gpt2() -> tiktoken.Encoding:
     return tiktoken.get_encoding("gpt2")
 
 

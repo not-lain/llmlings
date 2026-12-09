@@ -24,7 +24,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/00_intro/intro1.py`
 # ---------------------------------------------------------------------------
 
 
-def greet():
+def greet() -> str:
     """Return the string "Hello, LLM!".
 
     Hint: delete the `raise` line and write a single `return` statement.

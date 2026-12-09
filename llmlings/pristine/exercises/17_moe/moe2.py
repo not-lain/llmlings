@@ -16,7 +16,7 @@ import torch.nn as nn
 # ---------------------------------------------------------------------------
 
 
-def route(scores, k):
+def route(scores: torch.Tensor, k: int) -> tuple[torch.Tensor, torch.Tensor]:
     """Pick the top-k experts per token and weight them.
 
     Args:

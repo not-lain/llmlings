@@ -10,8 +10,11 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/09_loading_weights/
 """
 
 
+from typing import Any
+
 import numpy as np
 import torch
+from llms_from_scratch.ch04 import GPTModel
 
 
 # ---------------------------------------------------------------------------
@@ -19,13 +22,13 @@ import torch
 # ---------------------------------------------------------------------------
 
 
-def assign(left, right):
+def assign(left: torch.Tensor, right: np.ndarray) -> torch.nn.Parameter:
     if tuple(left.shape) != tuple(right.shape):
         raise ValueError(f"Shape mismatch. Left: {left.shape}, Right: {right.shape}")
     return torch.nn.Parameter(torch.as_tensor(right, dtype=torch.float32).clone())
 
 
-def split_qkv(c_attn):
+def split_qkv(c_attn: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     return tuple(np.split(c_attn, 3, axis=-1))
 
 
@@ -34,7 +37,7 @@ def split_qkv(c_attn):
 # ---------------------------------------------------------------------------
 
 
-def load_weights_into_gpt(gpt, params):
+def load_weights_into_gpt(gpt: GPTModel, params: dict[str, Any]) -> None:
     """Copy every array in `params` into `gpt` (a llms_from_scratch.ch04.GPTModel).
 
     The model uses the book's attribute names: tok_emb, pos_emb, trf_blocks[b]
@@ -65,18 +68,18 @@ CFG = {"vocab_size": 40, "context_length": 8, "emb_dim": 12, "n_heads": 3,
        "n_layers": 2, "drop_rate": 0.0, "qkv_bias": True}
 
 
-def fake_gpt2_params(cfg, seed=0):
+def fake_gpt2_params(cfg: dict[str, Any], seed: int = 0) -> dict[str, Any]:
     """Random arrays with the shapes of a real GPT-2 checkpoint."""
     rng = np.random.default_rng(seed)
     e = cfg["emb_dim"]
 
-    def r(*shape):
+    def r(*shape: int) -> np.ndarray:
         return rng.standard_normal(shape).astype(np.float32)
 
-    def linear(n_in, n_out):
+    def linear(n_in: int, n_out: int) -> dict[str, np.ndarray]:
         return {"w": r(n_in, n_out), "b": r(n_out)}
 
-    def norm():
+    def norm() -> dict[str, np.ndarray]:
         return {"g": r(e), "b": r(e)}
 
     blocks = [
@@ -128,7 +131,7 @@ def test_round_trip_from_model():
     src = GPTModel(CFG).eval()
     src.out_head.weight = src.tok_emb.weight  # GPT-2 ties these
 
-    def t(x):
+    def t(x: torch.Tensor) -> np.ndarray:
         return x.detach().numpy()
 
     blocks = []

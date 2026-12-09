@@ -12,6 +12,7 @@ Check it with `uv run llmlings`, or `uv run pytest exercises/12_instruction_tuni
 
 import torch
 from torch.utils.data import Dataset
+import tiktoken
 
 
 # ---------------------------------------------------------------------------
@@ -19,7 +20,7 @@ from torch.utils.data import Dataset
 # ---------------------------------------------------------------------------
 
 
-def format_input(entry):
+def format_input(entry: dict[str, str]) -> str:
     instruction_text = (
         "Below is an instruction that describes a task. "
         "Write a response that appropriately completes the request."
@@ -30,21 +31,21 @@ def format_input(entry):
 
 
 class InstructionDataset(Dataset):
-    def __init__(self, data, tokenizer):
+    def __init__(self, data: list[dict[str, str]], tokenizer: tiktoken.Encoding) -> None:
         self.data = data
         self.encoded_texts = [
             tokenizer.encode(format_input(entry) + f"\n\n### Response:\n{entry['output']}")
             for entry in data
         ]
 
-    def __getitem__(self, index):
+    def __getitem__(self, index: int) -> list[int]:
         return self.encoded_texts[index]
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.data)
 
 
-def _pad_and_shift(item, batch_max_length, pad_token_id, ignore_index):
+def _pad_and_shift(item: list[int], batch_max_length: int, pad_token_id: int, ignore_index: int) -> tuple[torch.Tensor, torch.Tensor]:
     padded = item + [pad_token_id] * (batch_max_length - len(item))
     inputs = torch.tensor(padded[:-1])
     targets = torch.tensor(padded[1:])
@@ -53,8 +54,8 @@ def _pad_and_shift(item, batch_max_length, pad_token_id, ignore_index):
     return inputs, targets
 
 
-def custom_collate_fn(batch, pad_token_id=50256, ignore_index=-100,
-                      allowed_max_length=None, device="cpu"):
+def custom_collate_fn(batch: list[list[int]], pad_token_id: int = 50256, ignore_index: int = -100,
+                      allowed_max_length: int | None = None, device: str | torch.device = "cpu") -> tuple[torch.Tensor, torch.Tensor]:
     batch_max_length = max(len(item) + 1 for item in batch)
     inputs_lst, targets_lst = [], []
     for item in batch:
@@ -69,8 +70,8 @@ def custom_collate_fn(batch, pad_token_id=50256, ignore_index=-100,
 # ---------------------------------------------------------------------------
 
 
-def collate_with_prompt_mask(batch, pad_token_id=50256, ignore_index=-100,
-                             allowed_max_length=None, device="cpu"):
+def collate_with_prompt_mask(batch: list[tuple[int, list[int]]], pad_token_id: int = 50256, ignore_index: int = -100,
+                             allowed_max_length: int | None = None, device: str | torch.device = "cpu") -> tuple[torch.Tensor, torch.Tensor]:
     """Like custom_collate_fn, but the loss only covers the response.
 
     Args:
@@ -114,7 +115,7 @@ ENTRIES = [
 
 
 @pytest.fixture
-def tokenizer():
+def tokenizer() -> tiktoken.Encoding:
     return tiktoken.get_encoding("gpt2")
 
 
