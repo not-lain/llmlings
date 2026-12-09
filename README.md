@@ -4,6 +4,8 @@ Small exercises that get you building a GPT-style LLM from scratch, in the style
 
 The exercises follow the book code in [LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch) ("Build a Large Language Model From Scratch", Sebastian Raschka).
 
+![llmlings demo](assets/llmlings-demo.gif)
+
 ## Getting started
 
 You only need [uv](https://docs.astral.sh/uv/getting-started/installation/). It works the same on Linux, macOS, and Windows, and it installs Python for you if needed. No need to clone this repo.
