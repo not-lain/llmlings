@@ -9,8 +9,13 @@ import tempfile
 import tomllib
 import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
+from os import PathLike
 from pathlib import Path
+from typing import Self
+
+StrPath = str | PathLike[str]
 
 # Course content ships inside the package.
 PACKAGE_DIR = Path(__file__).resolve().parent
@@ -21,10 +26,13 @@ WORKSPACE_TEMPLATE = PACKAGE_DIR / "workspace"
 WORKSPACE_MARKER = "# llmlings workspace"   # first line of the workspace's pytest.ini
 
 # The learner's workspace: set by use_workspace() once the CLI has found it.
-WORKSPACE = EXERCISES_DIR = SOLUTIONS_DIR = STATE_FILE = None
+WORKSPACE: Path
+EXERCISES_DIR: Path
+SOLUTIONS_DIR: Path
+STATE_FILE: Path
 
 
-def use_workspace(root):
+def use_workspace(root: StrPath) -> None:
     global WORKSPACE, EXERCISES_DIR, SOLUTIONS_DIR, STATE_FILE
     WORKSPACE = Path(root).resolve()
     EXERCISES_DIR = WORKSPACE / "exercises"
@@ -32,7 +40,7 @@ def use_workspace(root):
     STATE_FILE = WORKSPACE / ".llmlings-state.txt"
 
 
-def find_workspace(start=None):
+def find_workspace(start: StrPath | None = None) -> Path | None:
     """The nearest folder, from `start` upward, whose pytest.ini marks it as an llmlings workspace."""
     here = Path(start or Path.cwd()).resolve()
     for folder in (here, *here.parents):
@@ -42,7 +50,7 @@ def find_workspace(start=None):
     return None
 
 
-def llmlings_requirement():
+def llmlings_requirement() -> str:
     """How the new workspace should depend on llmlings: the same source this copy came from."""
     from importlib import metadata
 
@@ -61,7 +69,7 @@ def llmlings_requirement():
     return f"llmlings>={dist.version}"
 
 
-def init_workspace(target):
+def init_workspace(target: StrPath) -> Path:
     """Create a new workspace folder (like `rustlings init`). Returns its path."""
     target = Path(target).resolve()
     if target.exists() and any(target.iterdir()):
@@ -95,34 +103,34 @@ class Exercise:
     hint: str
 
     @property
-    def rel_path(self):
+    def rel_path(self) -> str:
         return f"{self.dir}/{self.name}.py"
 
     @property
-    def path(self):
+    def path(self) -> Path:
         return EXERCISES_DIR / self.dir / f"{self.name}.py"
 
     @property
-    def pristine(self):
+    def pristine(self) -> Path:
         return TEMPLATES / "exercises" / self.dir / f"{self.name}.py"
 
     @property
-    def solution_path(self):
+    def solution_path(self) -> Path:
         return SOLUTIONS_DIR / self.dir / f"{self.name}.py"
 
     @property
-    def title(self):
+    def title(self) -> str:
         doc = ast.get_docstring(ast.parse(self.pristine.read_text(encoding="utf-8"))) or self.name
         return doc.splitlines()[0]
 
 
-def load_exercises(info_file=INFO_FILE):
+def load_exercises(info_file: StrPath = INFO_FILE) -> list[Exercise]:
     with open(info_file, "rb") as f:
         info = tomllib.load(f)
     return [Exercise(e["name"], e["dir"], e["hint"].strip()) for e in info["exercises"]]
 
 
-def find_exercise(exercises, query):
+def find_exercise(exercises: Sequence[Exercise], query: str) -> Exercise:
     for ex in exercises:
         if query in (ex.name, ex.rel_path, f"exercises/{ex.rel_path}"):
             return ex
@@ -132,13 +140,13 @@ def find_exercise(exercises, query):
 # ---------------------------------------------------------------------------
 # Workspace: exercises/ and solutions/ are created from the templates, never tracked
 # ---------------------------------------------------------------------------
-def ensure_workspace(exercises=None):
+def ensure_workspace(exercises: Sequence[Exercise] | None = None) -> list[str]:
     """Create missing exercise files and solution placeholders. Existing files are never touched.
 
     Returns the relative paths of exercise files that were created.
     """
     exercises = exercises or load_exercises()
-    created = []
+    created: list[str] = []
     for src in sorted((TEMPLATES / "exercises").rglob("*")):
         if src.is_file():
             target = EXERCISES_DIR / src.relative_to(TEMPLATES / "exercises")
@@ -157,12 +165,12 @@ def ensure_workspace(exercises=None):
     return created
 
 
-def reset_exercise(ex):
+def reset_exercise(ex: Exercise) -> None:
     ex.path.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ex.pristine, ex.path)
 
 
-def unlock_solution(ex):
+def unlock_solution(ex: Exercise) -> Path:
     """Replace the placeholder in solutions/ with the real solution from the vault."""
     with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
         code = zf.read(ex.rel_path)
@@ -171,7 +179,7 @@ def unlock_solution(ex):
     return ex.solution_path
 
 
-def pack_solutions(src_dir):
+def pack_solutions(src_dir: StrPath) -> list[Path]:
     """Pack a folder shaped like solutions/ (<dir>/<name>.py) into the vault."""
     src_dir = Path(src_dir)
     files = sorted(p for p in src_dir.rglob("*.py"))
@@ -183,7 +191,7 @@ def pack_solutions(src_dir):
     return files
 
 
-def extract_all_solutions(dest):
+def extract_all_solutions(dest: StrPath) -> Path:
     with zipfile.ZipFile(SOLUTIONS_ZIP) as zf:
         zf.extractall(dest)
     return Path(dest)
@@ -195,10 +203,10 @@ def extract_all_solutions(dest):
 @dataclass
 class State:
     current: str | None = None
-    done: set = field(default_factory=set)
+    done: set[str] = field(default_factory=set)
 
     @classmethod
-    def load(cls, path=None):
+    def load(cls, path: Path | None = None) -> Self:
         path = path or STATE_FILE
         if not path.exists():
             return cls()
@@ -206,24 +214,24 @@ class State:
         names = [l.strip() for l in lines if l.strip()]
         return cls(names[0] if names else None, set(names[1:]))
 
-    def save(self, exercises, path=None):
+    def save(self, exercises: Sequence[Exercise], path: Path | None = None) -> None:
         path = path or STATE_FILE
         order = [e.name for e in exercises]
         done = sorted(self.done, key=lambda n: order.index(n) if n in order else len(order))
         path.write_text("DON'T EDIT THIS FILE!\n\n" + (self.current or "") + "\n\n" + "\n".join(done) + "\n",
                         encoding="utf-8")
 
-    def current_exercise(self, exercises):
+    def current_exercise(self, exercises: Sequence[Exercise]) -> Exercise | None:
         for ex in exercises:
             if ex.name == self.current:
                 return ex
         return self.next_pending(exercises)
 
-    def next_pending(self, exercises, after=None):
+    def next_pending(self, exercises: Sequence[Exercise], after: str | None = None) -> Exercise | None:
         """First exercise not done, searching from just after `after` and wrapping around."""
         names = [e.name for e in exercises]
         start = names.index(after) + 1 if after in names else 0
-        for ex in exercises[start:] + exercises[:start]:
+        for ex in [*exercises[start:], *exercises[:start]]:
             if ex.name not in self.done:
                 return ex
         return None
@@ -232,19 +240,19 @@ class State:
 # ---------------------------------------------------------------------------
 # Running tests
 # ---------------------------------------------------------------------------
-def _pytest(*args, capture=True):
+def _pytest(*args: str, capture: bool = True) -> subprocess.CompletedProcess[str]:
     cmd = [sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "--no-header", *args]
     return subprocess.run(cmd, cwd=WORKSPACE, capture_output=capture, text=True, encoding="utf-8", errors="replace")
 
 
-def run_file(path):
+def run_file(path: StrPath) -> tuple[bool, str]:
     """Run the tests inside one exercise file. Returns (passed, output)."""
     proc = _pytest(str(path), "-x", "-q", "--tb=short")
     # Exit code 5 means no tests were collected, which counts as a failure.
     return proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def explain(output):
+def explain(output: str) -> str:
     """A plain-English tip for errors that stop the tests from even running."""
     if "IndentationError" in output or "TabError" in output:
         return ("Tip: Python could not read the file because of its indentation. Every line inside a\n"
@@ -255,13 +263,13 @@ def explain(output):
     return ""
 
 
-def junit_results(paths):
+def junit_results(paths: Iterable[StrPath]) -> dict[str, list[tuple[bool, str]]]:
     """Run pytest on `paths`; return {module name: list of (passed, failure message)}."""
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "report.xml"
         _pytest(*map(str, paths), "-q", f"--junitxml={report}")
         tree = ET.parse(report)
-    results = {}
+    results: dict[str, list[tuple[bool, str]]] = {}
     for case in tree.iter("testcase"):
         module = case.get("classname", "").rsplit(".", 1)[-1]
         problems = [c for c in case if c.tag in ("failure", "error", "skipped")]
@@ -270,13 +278,13 @@ def junit_results(paths):
     return results
 
 
-def check_all(exercises):
+def check_all(exercises: Sequence[Exercise]) -> set[str]:
     """Run every exercise once. Returns the names of exercises whose tests all pass."""
     results = junit_results([EXERCISES_DIR])
     return {e.name for e in exercises if e.name in results and all(ok for ok, _ in results[e.name])}
 
 
-def verify(exercises):
+def verify(exercises: Sequence[Exercise]) -> list[str]:
     """Maintainers: every hidden solution passes, every pristine stub fails only with NotImplementedError."""
     problems = []
     work = WORKSPACE / ".llmlings-verify"

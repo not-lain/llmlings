@@ -1,17 +1,20 @@
 """Command line entry point: `uv run llmlings [command]`."""
 
 import argparse
+from collections.abc import Callable, Sequence
+
+from .core import Exercise
 
 from . import core
 
 
-def cmd_watch(exercises, args):
+def cmd_watch(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     from .watch import Watch
 
     Watch(exercises).run()
 
 
-def cmd_list(exercises, args):
+def cmd_list(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     state = core.State.load()
     current = state.current_exercise(exercises)
     for ex in exercises:
@@ -21,7 +24,7 @@ def cmd_list(exercises, args):
     print(f"\n{len(state.done)}/{len(exercises)} exercises done")
 
 
-def cmd_hint(exercises, args):
+def cmd_hint(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     state = core.State.load()
     ex = core.find_exercise(exercises, args.exercise) if args.exercise else state.current_exercise(exercises)
     if ex is None:
@@ -30,9 +33,12 @@ def cmd_hint(exercises, args):
     print(f"{ex.title}\n\n{ex.hint}")
 
 
-def cmd_run(exercises, args):
+def cmd_run(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     state = core.State.load()
     ex = core.find_exercise(exercises, args.exercise) if args.exercise else state.current_exercise(exercises)
+    if ex is None:
+        print("Everything is done. Name an exercise to run it again, e.g. `run attention3`.")
+        return
     passed, output = core.run_file(ex.path)
     print(output)
     if tip := core.explain(output):
@@ -45,7 +51,7 @@ def cmd_run(exercises, args):
     raise SystemExit(0 if passed else 1)
 
 
-def cmd_check_all(exercises, args):
+def cmd_check_all(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     state = core.State.load()
     state.done = core.check_all(exercises)
     for ex in exercises:
@@ -55,7 +61,7 @@ def cmd_check_all(exercises, args):
     print(f"{len(state.done)}/{len(exercises)} exercises pass.")
 
 
-def cmd_reset(exercises, args):
+def cmd_reset(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     ex = core.find_exercise(exercises, args.exercise)
     if not args.yes:
         answer = input(f"Reset exercises/{ex.rel_path} to the original? Your code will be lost. [y/N] ")
@@ -69,7 +75,7 @@ def cmd_reset(exercises, args):
     print(f"Reset exercises/{ex.rel_path}")
 
 
-def cmd_verify(exercises, args):
+def cmd_verify(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     problems = core.verify(exercises)
     for p in problems:
         print(p)
@@ -78,17 +84,17 @@ def cmd_verify(exercises, args):
     raise SystemExit(1 if problems else 0)
 
 
-def cmd_pack(exercises, args):
+def cmd_pack(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     files = core.pack_solutions(args.src)
     print(f"Packed {len(files)} solutions into {core.SOLUTIONS_ZIP}")
 
 
-def cmd_unpack(exercises, args):
+def cmd_unpack(exercises: Sequence[Exercise], args: argparse.Namespace) -> None:
     dest = core.extract_all_solutions(args.dest)
     print(f"Extracted every solution to {dest} (spoilers!)")
 
 
-def cmd_init(args):
+def cmd_init(args: argparse.Namespace) -> None:
     target = core.init_workspace(args.path)
     print(f"Created your llmlings workspace in {target}\n")
     print("Next:")
@@ -100,13 +106,13 @@ def cmd_init(args):
 NEEDS_TESTS = {None, "watch", "run", "check-all", "verify"}
 
 
-def missing_test_dependencies():
+def missing_test_dependencies() -> list[str]:
     import importlib.util
 
     return [m for m in ("pytest", "torch", "tiktoken", "llms_from_scratch") if importlib.util.find_spec(m) is None]
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="llmlings", description="Rustlings-style exercises for building an LLM.")
     sub = parser.add_subparsers(dest="command")
     p = sub.add_parser("init", help="create a new workspace folder to work in")
@@ -128,7 +134,7 @@ def main(argv=None):
     p.add_argument("dest")
 
     args = parser.parse_args(argv)
-    handlers = {
+    handlers: dict[str | None, Callable[[Sequence[Exercise], argparse.Namespace], None]] = {
         None: cmd_watch, "watch": cmd_watch, "list": cmd_list, "hint": cmd_hint, "run": cmd_run,
         "check-all": cmd_check_all, "reset": cmd_reset, "verify": cmd_verify, "pack": cmd_pack,
         "unpack": cmd_unpack,
