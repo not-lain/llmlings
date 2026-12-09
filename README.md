@@ -22,7 +22,7 @@ Open the `llmlings/` folder in your editor (VS Code picks up `.venv` and the set
 
 ## Working through the exercises
 
-llmlings walks you through 70 exercises in order. Work on the code marked `TODO`. Every time you save, it reruns the tests at the bottom of that file. When they pass, press `n` for the next exercise.
+llmlings walks you through 70 exercises in order. Work on the code marked `TODO`. Every time you save, it clears the terminal and reruns the tests at the bottom of that file, so you only ever see the latest result. When they pass, press `n` for the next exercise.
 
 | Key | Action |
 |-----|--------|
@@ -54,6 +54,7 @@ llmlings/
 
 - **Each exercise is one concept.** Code from earlier exercises that a file needs is included under "Given", so every file works on its own.
 - **Solutions stay hidden until you pass.** Until then, each file in `solutions/` is a placeholder. The real solutions ship zipped inside the llmlings package, so they stay out of sight and out of search results. It is a zip, not a safe.
+- **Type hints tell you what goes in and out.** Every function you write has typed parameters and a return type, for example `def reshape_and_transpose(x: torch.Tensor, rows: int, cols: int) -> torch.Tensor`. The docstring explains the shapes.
 - **The tests compare with the book.** Most tests build your module and the book's module with the same tiny config, copy the weights across, and compare the outputs. That is why the docstrings ask for specific attribute names (`W_query`, `out_proj`, `trf_blocks`, ...).
 - **The workspace is yours.** Put it under git if you like. llmlings never overwrites your files, except when you ask it to reset an exercise.
 
@@ -61,16 +62,4 @@ You can also run the tests directly: `uv run pytest exercises/05_attention/atten
 
 ## Contributing
 
-A clone of this repo is itself a workspace, so you can work on llmlings and try it in place:
-
-```bash
-git clone https://github.com/not-lain/llmlings.git
-cd llmlings
-uv run llmlings               # exercises/ and solutions/ are created here and not tracked by git
-uv run llmlings verify        # every solution passes, every stub fails only with NotImplementedError
-uv run pytest llmlings/tests  # tests for the runner itself
-uv run llmlings unpack DIR    # extract all solutions to edit them, then:
-uv run llmlings pack DIR      # repack them into llmlings/solutions.zip
-```
-
-The original exercises live in `llmlings/pristine/exercises/`, and the order and hints in `llmlings/info.toml`. Edit those, then run `verify`. CI runs the tests and the full `init` flow on Linux, macOS, and Windows.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a clone, edit or add exercises, and run the checks.
