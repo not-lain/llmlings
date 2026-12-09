@@ -56,3 +56,13 @@ uv run pytest llmlings/tests  # tests for the runner, including a full verify in
 ```
 
 CI runs the same checks, plus the full `init` flow, on Linux, macOS, and Windows.
+
+## Releasing
+
+Releases go to [PyPI](https://pypi.org/project/llmlings/) through `.github/workflows/publish.yml`, using trusted publishing (no API token).
+
+1. Bump `version` in `pyproject.toml` (for example with `uv version --bump patch`) and merge that to `main`.
+2. Create a GitHub release with the tag `v<version>`, for example `v0.1.1`.
+3. Publishing the release runs the full CI, checks that the tag matches the version, and uploads the build to PyPI.
+
+Workspaces created by `uvx llmlings init` depend on `llmlings>=<version they were made with>`, so `uv lock --upgrade-package llmlings` inside a workspace picks up a new release.

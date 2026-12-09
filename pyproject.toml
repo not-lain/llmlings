@@ -4,6 +4,24 @@ version = "0.1.0"
 description = "Rustlings-style exercises for building an LLM from scratch"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "not-lain" }]
+keywords = ["llm", "gpt", "pytorch", "transformers", "exercises", "rustlings", "education"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Education",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 # No runtime dependencies: `llmlings init` only copies files. Each workspace's own
 # pyproject.toml pulls in PyTorch and the book's reference code.
 dependencies = []
@@ -12,7 +30,9 @@ dependencies = []
 llmlings = "llmlings.cli:main"
 
 [project.urls]
+Homepage = "https://github.com/not-lain/llmlings"
 Repository = "https://github.com/not-lain/llmlings"
+Issues = "https://github.com/not-lain/llmlings/issues"
 
 [dependency-groups]
 # The same packages a workspace installs, so this repo works as a workspace too.
@@ -32,7 +52,8 @@ include = ["llmlings"]
 exclude = ["llmlings/pristine"]
 
 [build-system]
-requires = ["hatchling"]
+# 1.27 is the first release that supports the SPDX `license` expression above.
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
@@ -40,7 +61,7 @@ packages = ["llmlings"]
 exclude = ["llmlings/tests"]
 
 [tool.hatch.build.targets.sdist]
-include = ["llmlings", "README.md"]
+include = ["llmlings", "README.md", "LICENSE"]
 exclude = ["llmlings/tests"]
 
 [tool.uv]

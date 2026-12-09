@@ -4,14 +4,14 @@ Small exercises that get you building a GPT-style LLM from scratch, in the style
 
 The exercises follow the book code in [LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch) ("Build a Large Language Model From Scratch", Sebastian Raschka).
 
-![llmlings demo](assets/llmlings-demo.gif)
+![llmlings demo](https://raw.githubusercontent.com/not-lain/llmlings/main/assets/llmlings-demo.gif)
 
 ## Getting started
 
-You only need [uv](https://docs.astral.sh/uv/getting-started/installation/). It works the same on Linux, macOS, and Windows, and it installs Python for you if needed. No need to clone this repo.
+You only need [uv](https://docs.astral.sh/uv/getting-started/installation/). It works the same on Linux, macOS, and Windows, and it installs Python for you if needed. No need to clone this repo: llmlings is [on PyPI](https://pypi.org/project/llmlings/).
 
 ```bash
-uvx --from git+https://github.com/not-lain/llmlings llmlings init
+uvx llmlings init
 cd llmlings
 uv run llmlings
 ```
@@ -62,4 +62,4 @@ You can also run the tests directly: `uv run pytest exercises/05_attention/atten
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a clone, edit or add exercises, and run the checks.
+See [CONTRIBUTING.md](https://github.com/not-lain/llmlings/blob/main/CONTRIBUTING.md) for how to set up a clone, edit or add exercises, and run the checks.

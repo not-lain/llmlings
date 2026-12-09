@@ -6,6 +6,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+.env
 
 # llmlings: your work, progress, and unlocked solutions.
 # exercises/ and solutions/ are created from llmlings/pristine/ on first run,

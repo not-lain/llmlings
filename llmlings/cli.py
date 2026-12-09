@@ -149,8 +149,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         root = core.find_workspace()
         if root is None:
             raise SystemExit("This folder is not an llmlings workspace.\n"
-                             "Create one with `llmlings init` (or `uvx --from git+https://github.com/not-lain/llmlings "
-                             "llmlings init`), then `cd` into it.")
+                             "Create one with `uvx llmlings init`, then `cd` into it.")
         core.use_workspace(root)
         if args.command in NEEDS_TESTS and (missing := missing_test_dependencies()):
             raise SystemExit(f"Missing {', '.join(missing)}. Run llmlings from inside the workspace with "
