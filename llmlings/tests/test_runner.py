@@ -93,6 +93,14 @@ def test_state_round_trip_and_next_pending(tmp_path, exercises):
     assert core.State().current_exercise(exercises) == exercises[0]
 
 
+def test_state_round_trip_without_current(tmp_path, exercises):
+    # `run` and `check-all` save a state with no current exercise when the state file is missing
+    path = tmp_path / "state.txt"
+    state = core.State(current=None, done={exercises[0].name, exercises[1].name})
+    state.save(exercises, path)
+    assert core.State.load(path) == state
+
+
 def test_find_exercise(exercises):
     assert core.find_exercise(exercises, "attention3").rel_path == "05_attention/attention3.py"
     assert core.find_exercise(exercises, "exercises/05_attention/attention3.py").name == "attention3"

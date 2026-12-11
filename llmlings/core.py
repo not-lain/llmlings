@@ -210,8 +210,11 @@ class State:
         path = path or STATE_FILE
         if not path.exists():
             return cls()
-        lines = path.read_text(encoding="utf-8").splitlines()[1:]   # skip the header
-        names = [l.strip() for l in lines if l.strip()]
+        lines = [l.strip() for l in path.read_text(encoding="utf-8").splitlines()[1:]]   # skip the header
+        if lines and not lines[0]:
+            # the layout save() writes: blank, current (empty when there is none), blank, done exercises
+            return cls(lines[1] if len(lines) > 1 and lines[1] else None, {l for l in lines[2:] if l})
+        names = [l for l in lines if l]   # blank lines removed by hand: first name is the current one
         return cls(names[0] if names else None, set(names[1:]))
 
     def save(self, exercises: Sequence[Exercise], path: Path | None = None) -> None:
