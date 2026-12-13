@@ -117,5 +117,13 @@ def test_unlock_reset_and_run(workspace, exercises):
     assert ex.path.read_bytes() == ex.pristine.read_bytes()
 
 
+def test_check_all_survives_a_file_that_cannot_be_imported(workspace, exercises):
+    solved = core.find_exercise(exercises, "intro1")
+    solved.path.write_bytes(core.unlock_solution(solved).read_bytes())
+    broken = core.find_exercise(exercises, "attention3")
+    broken.path.write_text("def oops(:\n", encoding="utf-8")
+    assert core.check_all(exercises) == {"intro1"}
+
+
 def test_verify_whole_course_in_a_fresh_workspace(workspace, exercises):
     assert core.verify(exercises) == []

@@ -267,7 +267,7 @@ def junit_results(paths: Iterable[StrPath]) -> dict[str, list[tuple[bool, str]]]
     """Run pytest on `paths`; return {module name: list of (passed, failure message)}."""
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "report.xml"
-        _pytest(*map(str, paths), "-q", f"--junitxml={report}")
+        _pytest(*map(str, paths), "-q", "--continue-on-collection-errors", f"--junitxml={report}")
         tree = ET.parse(report)
     results: dict[str, list[tuple[bool, str]]] = {}
     for case in tree.iter("testcase"):
